@@ -29,7 +29,7 @@ public class BaseConfig{
     }
 
     @Bean
-    public LocaleResolver localeResolver() { // Це має бути org.springframework.web.servlet.LocaleResolver
+    public LocaleResolver localeResolver() {
         AcceptHeaderLocaleResolver slr = new AcceptHeaderLocaleResolver();
         slr.setDefaultLocale(Locale.ENGLISH);
         return slr;
@@ -38,7 +38,7 @@ public class BaseConfig{
     @Bean
     public ResourceBundleMessageSource messageSource() {
         ResourceBundleMessageSource source = new ResourceBundleMessageSource();
-        source.setBasenames("messages"); // назва файлів у resources (messages.properties)
+        source.setBasenames("messages");
         source.setDefaultEncoding("UTF-8");
         source.setUseCodeAsDefaultMessage(true);
         return source;
