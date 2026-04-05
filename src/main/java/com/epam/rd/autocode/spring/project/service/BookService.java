@@ -1,12 +1,13 @@
 package com.epam.rd.autocode.spring.project.service;
 
 import com.epam.rd.autocode.spring.project.dto.BookDTO;
-
-import java.util.List;
+import com.epam.rd.autocode.spring.project.dto.BookFilter;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 public interface BookService {
 
-    List<BookDTO> getAllBooks();
+    Page<BookDTO> getAllBooks(BookFilter filter, Pageable pageable, String search);
 
     BookDTO getBookByName(String name);
 
@@ -15,4 +16,6 @@ public interface BookService {
     void deleteBookByName(String name);
 
     BookDTO addBook(BookDTO book);
+
+    Object getAllGenres();
 }

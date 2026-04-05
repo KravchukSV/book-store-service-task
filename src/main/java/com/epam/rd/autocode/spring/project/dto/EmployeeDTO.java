@@ -13,21 +13,22 @@ import java.time.LocalDate;
 @Getter
 @Setter
 public class EmployeeDTO{
-    @Email
-    @NotBlank
+    @NotBlank(message = "{validation.user.email.required}")
+    @Email(message = "{validation.user.email.format}")
     private String email;
 
-    @NotBlank
-    @Size(min = 6, max = 100)
+    @NotBlank(message = "{validation.user.password.required}")
+    @Size(min = 6, message = "{validation.user.password.length}")
     private String password;
 
-    @NotEmpty
+    @NotBlank(message = "{validation.user.name}")
     private String name;
 
-    @NotBlank
-    @Pattern(regexp = "\\+?\\d{10,15}")
+    @NotBlank(message = "{validation.user.phone.required}")
+    @Pattern(regexp = "\\+?\\d{10,15}", message = "{validation.user.phone.format}")
     private String phone;
 
-    @NotNull
+    @NotNull(message = "{validation.user.birthdate.required}")
+    @Past(message = "{validation.user.birthdate.past}")
     private LocalDate birthDate;
 }

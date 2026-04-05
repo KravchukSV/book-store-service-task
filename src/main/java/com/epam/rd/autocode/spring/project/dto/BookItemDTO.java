@@ -1,8 +1,7 @@
 package com.epam.rd.autocode.spring.project.dto;
 
 import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.NotEmpty;
-import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotBlank;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -14,10 +13,9 @@ import lombok.Setter;
 @Setter
 public class BookItemDTO {
 
-    @NotEmpty
+    @NotBlank(message = "{validation.book.name}")
     private String bookName;
 
-    @NotNull
-    @Min(1)
+    @Min(value = 1, message = "{validation.book.quantity.min}")
     private Integer quantity;
 }

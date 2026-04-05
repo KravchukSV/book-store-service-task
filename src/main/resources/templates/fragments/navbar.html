@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<nav th:fragment="navbar" class="navbar navbar-expand-lg navbar-custom">
+    <div class="container d-flex align-items-center">
+
+        <a class="navbar-brand logo-text d-flex align-items-center me-4" th:href="@{/}">
+            <img th:src="@{/favicon.ico}" width="40" height="40" class="me-2" alt="Logo">
+            <span>BookStore</span>
+        </a>
+
+        <ul class="navbar-nav d-none d-lg-block me-3">
+            <li class="nav-item">
+                <a class="nav-link nav-link-custom text-dark fw-bold"
+                   th:href="@{/books}" th:text="#{nav.catalog}">Catalog</a>
+            </li>
+        </ul>
+
+        <div class="search-container flex-grow-1 mx-3" style="max-width: 500px;">
+            <form th:action="@{/books}" method="GET" class="d-flex position-relative">
+                <input type="text" name="search" class="form-control search-input"
+                       th:value="${search}"
+                       th:placeholder="#{search.placeholder}"
+                       placeholder="Search by title or author...">
+                <button type="submit" class="search-btn">
+                    <i class="fa fa-search"></i>
+                </button>
+            </form>
+        </div>
+
+        <div class="d-flex align-items-center ms-auto">
+
+            <div class="me-4 small fw-bold text-nowrap border-end pe-3 ms-4">
+                <a th:href="@{''(lang='uk')}" class="text-decoration-none transition-link"
+                   th:classappend="${#locale.language == 'uk' ? 'text-dark border-bottom border-dark' : 'text-muted'}">UA</a> |
+
+                <a th:href="@{''(lang='en')}" class="text-decoration-none transition-link"
+                   th:classappend="${#locale.language == 'en' ? 'text-dark border-bottom border-dark' : 'text-muted'}">EN</a>
+            </div>
+
+            <div class="d-flex align-items-center me-3">
+                <a href="#" class="btn-icon-link me-3"><i class="fa-regular fa-heart fs-5"></i></a>
+                <a th:href="@{/cart}" class="btn-icon-link me-3"><i class="fa fa-shopping-cart fs-5"></i></a>
+            </div>
+
+            <div sec:authorize="isAnonymous()">
+                <a th:href="@{/login}" class="btn btn-profile">
+                    <i class="fa fa-user me-2"></i><span th:text="#{nav.login}">Login</span>
+                </a>
+            </div>
+
+            <div sec:authorize="isAuthenticated()"
+                 class="d-flex align-items-center bg-light rounded-pill px-3 py-1 border shadow-sm">
+                <div class="me-3 small fw-bold text-nowrap border-end pe-3">
+                    <span class="text-muted" th:text="#{user.balance.label}">Balance:</span>
+                    <span class="text-dark" th:text="${userBalance != null ? userBalance : '0'} + ' $'">250 $</span>
+                </div>
+
+                <div class="dropdown">
+                    <a class="dropdown-toggle d-flex align-items-center text-decoration-none text-dark fw-bold"
+                       href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="fa fa-user-circle me-2 fs-5"></i>
+                        <span sec:authentication="name">Username</span>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-2">
+                        <li>
+                            <a class="dropdown-item" th:href="@{/profile}">
+                                <i class="fa fa-id-card me-2"></i>
+                                <span th:text="#{nav.cabinet}">Cabinet</span>
+                            </a>
+                        </li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <form th:action="@{/logout}" method="post" class="m-0">
+                                <button type="submit" class="dropdown-item text-danger">
+                                    <i class="fa fa-sign-out-alt me-2"></i>
+                                    <span th:text="#{nav.logout}">Logout</span>
+                                </button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
+
+        </div>
+    </div>
+</nav>
+
+</html>

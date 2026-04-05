@@ -2,6 +2,7 @@ package com.epam.rd.autocode.spring.project.model;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.CreationTimestamp;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -30,6 +31,7 @@ public class Order {
     private Employee employee;
 
     @Column(name = "order_date", nullable = false)
+    @CreationTimestamp
     private LocalDateTime orderDate;
 
     @Column(name = "price", nullable = false)
@@ -39,7 +41,6 @@ public class Order {
     private List<BookItem> bookItems;
 
     public Order() {
-        orderDate = LocalDateTime.now();
         bookItems = new ArrayList<>();
     }
 }

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+
+<div th:fragment="footer">
+    <footer class="info-section">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-3 footer-col mb-4 mb-md-0">
+                    <div class="info-title"><i class="fa fa-phone"></i> <span th:text="#{info.contacts.title}">Contacts</span></div>
+                    <ul class="info-list">
+                        <li th:text="#{info.phone}">+38 (093) 123 45 67</li>
+                        <li th:text="#{info.email}">info@bookstore.com</li>
+                        <li th:text="#{info.address}">м. Київ, вул. Книжкова, 12</li>
+                    </ul>
+                </div>
+                <div class="col-md-3 footer-col mb-4 mb-md-0">
+                    <div class="info-title"><i class="fa fa-bookmark"></i> <span th:text="#{info.links.title}">Links</span></div>
+                    <ul class="info-list">
+                        <li><a href="#" class="text-white text-decoration-none opacity-75" th:text="#{link.about}">About</a></li>
+                        <li><a href="#" class="text-white text-decoration-none opacity-75" th:text="#{link.delivery}">Delivery</a></li>
+                        <li><a href="#" class="text-white text-decoration-none opacity-75" th:text="#{link.payment}">Payment</a></li>
+                        <li><a href="#" class="text-white text-decoration-none opacity-75">FAQ</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-3 footer-col text-center mb-4 mb-md-0">
+                    <div class="info-title justify-content-center"><i class="fa fa-heart"></i> <span th:text="#{info.social.title}">Follow Us</span></div>
+                    <div class="d-flex justify-content-center mt-3">
+                        <a href="#" class="social-circle bg-fb"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="social-circle bg-inst"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="social-circle bg-yt"><i class="fab fa-youtube"></i></a>
+                    </div>
+                </div>
+                <div class="col-md-3 text-center">
+                    <div class="info-title justify-content-center"><i class="fa fa-paper-plane"></i> <span th:text="#{info.messengers.title}">Messengers</span></div>
+                    <div class="d-flex justify-content-center mt-3">
+                        <a href="#" class="social-circle bg-tg"><i class="fab fa-telegram-plane"></i></a>
+                        <a href="#" class="social-circle bg-wa"><i class="fab fa-whatsapp"></i></a>
+                        <a href="#" class="social-circle bg-vb"><i class="fab fa-viber"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <div class="footer-bottom">
+        &copy; 2026 BookStore. <span th:text="#{footer.rights}">All rights reserved.</span>
+    </div>
+</div>

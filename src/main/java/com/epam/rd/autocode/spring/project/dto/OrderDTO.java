@@ -1,5 +1,6 @@
 package com.epam.rd.autocode.spring.project.dto;
 
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -16,19 +17,19 @@ import java.util.List;
 @Setter
 public class OrderDTO{
 
-    @Email
-    @NotBlank
+    @Email(message ="{validation.user.email.format}")
+    @NotBlank(message = "{validation.order.client_email}")
     private String clientEmail;
 
-    @Email
+    @Email(message ="{validation.user.email.format}")
     private String employeeEmail;
 
-    @NotNull
+    @NotNull(message ="{validation.order.order_date}")
     private LocalDateTime orderDate;
 
-    @DecimalMin(value = "0.0", inclusive = true)
+    @DecimalMin(value = "0.0", message ="{validation.order.price}")
     private BigDecimal price;
 
-    @NotEmpty
-    private List<BookItemDTO>  bookItems;
+    @NotEmpty(message ="{validation.order.books}")
+    private List<@Valid BookItemDTO>  bookItems;
 }

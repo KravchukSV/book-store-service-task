@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="">
+<link rel="icon" type="image/x-icon" th:href="@{/favicon.ico}">
+<head>
+    <title>Book Store | Error</title>
+</head>
+<body>
+<h1 th:text="${status != null ? 'Error ' + status : 'Error'}">Error</h1>
+<p th:text="${errorMessage}">Something went wrong</p>
+<a href="/">Back to Home</a>
+</body>
+</html>

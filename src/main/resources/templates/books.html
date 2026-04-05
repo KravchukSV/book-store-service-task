@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"  lang="">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title >BookStore | Catalog</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="bg-light">
+
+<div class="main-wrapper">
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <main class="container my-5 main-wrapper">
+
+        <div class="row">
+            <div class="col-lg-3">
+                <div th:replace="~{fragments/filter :: filter}"></div>
+            </div>
+
+
+            <div class="col-lg-9">
+                <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-3">
+                    <div class="col" th:each="book : ${books}" >
+                        <div class="card h-100 border-0 shadow-sm book-card">
+
+                            <a th:href="@{/books/details/{name}(name=${book.name})}" class="text-decoration-none text-dark">
+
+                                <div class="position-absolute top-0 end-0 m-2">
+                        <span class="badge bg-white text-dark border shadow-sm small"
+                              th:text="${book.language}">UA</span>
+                                </div>
+
+                                <div class="image-container text-center">
+                                    <img th:src="@{/images/default-book.png}"
+                                         class="img-fluid" style="height: 180px; object-fit: contain;" alt="Book Cover">
+                                </div>
+
+                                <div class="card-body d-flex flex-column p-4">
+                                    <div class="mb-2">
+                                        <span class="text-muted small fw-bold" th:text="${book.genre}">Genre</span>
+                                        <h5 class="card-title text-dark mt-1 mb-0 fw-bold" th:text="${book.name}">Name</h5>
+                                        <p class="text-muted small" th:text="${book.author}">Author</p>
+                                    </div>
+
+                                    <div class="small text-muted mb-3 d-none d-md-block">
+                                        <div class="d-flex justify-content-between border-bottom py-1">
+                                            <span th:text="#{book.ageGroup}">Age Group</span>
+                                            <span class="text-dark fw-medium" th:text="${book.ageGroup}">6+</span>
+                                        </div>
+                                        <div class="d-flex justify-content-between border-bottom py-1">
+                                            <span th:text="#{book.pages}">Pages</span>
+                                            <span class="text-dark fw-medium" th:text="${book.pages}">320</span>
+                                        </div>
+                                        <div class="d-flex justify-content-between py-1">
+                                            <span th:text="#{book.publicationDate}">Publication Date</span>
+                                            <span class="text-dark fw-medium" th:text="${book.publicationDate}">2023</span>
+                                        </div>
+                                    </div>
+
+                                    <p class="card-text small text-muted mb-4"
+                                       th:text="${#strings.length(book.description) > 75 ? #strings.substring(book.description, 0, 75) + '...' : book.description}">
+                                        Description...
+                                    </p>
+
+                                    <div class="mt-auto d-flex justify-content-between align-items-center pt-3 border-top">
+                                        <div>
+                                            <span class="fs-5 book-price" th:text="${book.price} + ' $'">100 $</span>
+                                        </div>
+
+                                        <form th:action="@{/cart/add/{name}(name=${book.name})}" method="POST" class="m-0">
+                                            <button type="submit" class="btn btn-profile p-2 d-flex align-items-center justify-content-center"
+                                                    style="width: 40px; height: 40px;">
+                                                <i class="fa fa-shopping-cart"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+
+                                </div>
+
+                            </a>
+
+                        </div>
+                    </div>
+                </div>
+
+                <nav class="mt-5" th:if="${totalPages > 1}">
+                    <ul class="pagination justify-content-center">
+                        <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
+                            <a class="page-link shadow-sm mx-1 rounded" th:href="@{/books(page=${currentPage - 1})}">
+                                <i class="fa fa-chevron-left small"></i>
+                            </a>
+                        </li>
+                        <li class="page-item" th:each="i : ${#numbers.sequence(0, totalPages - 1)}"
+                            th:classappend="${currentPage == i} ? 'active'">
+                            <a class="page-link shadow-sm mx-1 rounded" th:href="@{/books(page=${i})}" th:text="${i + 1}">1</a>
+                        </li>
+                        <li class="page-item" th:classappend="${currentPage == totalPages - 1} ? 'disabled'">
+                            <a class="page-link shadow-sm mx-1 rounded" th:href="@{/books(page=${currentPage + 1})}">
+                                <i class="fa fa-chevron-right small"></i>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+
+            </div>
+        </div>
+
+    </main>
+</div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

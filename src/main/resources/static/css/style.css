@@ -1,0 +1,435 @@
+/* ======================================== */
+/* --- ПІДКЛЮЧЕННЯ ШРИФТІВ --- */
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=EB+Garamond:italic,wght@500&display=swap');
+
+/* ======================================== */
+/* --- БАЗОВІ СТИЛІ --- */
+html, body {
+    height: 100%;
+    margin: 0;
+}
+
+body {
+    background: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)),
+    url('../images/hero-bg.jpg') no-repeat center center fixed;
+    background-size: cover;
+    font-family: 'Montserrat', sans-serif;
+    color: white;
+    display: flex;
+    flex-direction: column;
+}
+
+.main-wrapper {
+    flex: 1 0 auto;
+}
+
+/* ======================================== */
+/* --- НАВІГАЦІЯ --- */
+.navbar-custom {
+    background-color: #e8e1d5;
+    padding: 12px 0;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+}
+
+.logo-text {
+    color: #333 !important;
+    font-weight: 600;
+    font-size: 1.5rem;
+    text-decoration: none;
+}
+
+.nav-link-custom {
+    color: #555 !important;
+    font-weight: 500;
+    font-size: 0.9rem;
+    margin: 0 10px;
+}
+
+.nav-link-custom:hover {
+    color: #b85c38 !important;
+}
+
+.btn-profile {
+    background-color: #b85c38;
+    color: white !important;
+    border-radius: 20px;
+    padding: 6px 22px;
+    font-weight: 500;
+    border: none;
+}
+
+.btn-profile:hover {
+    background-color: #999;
+}
+
+/* ======================================== */
+/* --- ПОШУК --- */
+.search-container {
+    max-width: 500px;
+    width: 100%;
+    margin: 0 20px;
+    position: relative;
+}
+
+.search-input {
+    border-radius: 25px;
+    padding: 10px 20px;
+    padding-right: 50px;
+    border: 1px solid #ccc;
+    background-color: #fcfaf7;
+    font-size: 0.9rem;
+    transition: 0.3s;
+}
+
+.search-input:focus {
+    box-shadow: 0 0 8px rgba(184, 92, 56, 0.2);
+    border-color: #b85c38;
+    outline: none;
+}
+
+.search-btn {
+    position: absolute;
+    right: 5px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: #b85c38;
+    padding: 10px 15px;
+    cursor: pointer;
+}
+
+.btn-icon-link {
+    color: #333;
+    transition: 0.3s;
+    text-decoration: none;
+}
+
+.btn-icon-link:hover {
+    color: #b85c38;
+}
+
+/* ======================================== */
+/* --- HERO SECTION --- */
+.hero-section {
+    min-height: 550px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    padding: 200px 20px;
+}
+
+.quote-container {
+    background-color: rgba(232, 225, 213, 0.96);
+    backdrop-filter: blur(10px);
+    padding: 60px 50px;
+    border-radius: 15px;
+    min-width: 850px;
+    max-width: 1200px;
+    width: 100%;
+    text-align: center;
+    color: #2c2c2c;
+    box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+}
+
+.quote-text {
+    font-family: 'EB Garamond', serif;
+    font-size: 2.2rem;
+    font-style: italic;
+    line-height: 1.4;
+    margin-bottom: 15px;
+}
+
+.quote-author {
+    font-size: 1.1rem;
+    opacity: 0.8;
+    font-weight: 500;
+}
+
+.slider-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 2.5rem;
+    color: rgba(255,255,255,0.7);
+    cursor: pointer;
+    transition: 0.3s ease;
+    z-index: 5;
+}
+
+.arrow-left { left: 40px; }
+.arrow-right { right: 40px; }
+
+.slider-arrow:hover {
+    color: white;
+    transform: translateY(-50%) scale(1.1);
+}
+
+/* ======================================== */
+/* --- ФУТЕР --- */
+.info-section {
+    background: rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(12px);
+    padding: 60px 0;
+    margin-top: auto;
+    border-top: 1px solid rgba(255,255,255,0.1);
+}
+
+.footer-col {
+    border-right: 1px solid rgba(255,255,255,0.2);
+    padding: 0 40px;
+}
+
+.info-title {
+    font-weight: 600;
+    font-size: 1.1rem;
+    margin-bottom: 25px;
+    color: #e8e1d5;
+    display: flex;
+    align-items: center;
+}
+
+.info-title i { color: #b85c38; margin-right: 12px; }
+
+.social-circle {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin: 6px;
+    color: white;
+    text-decoration: none;
+    font-size: 1.1rem;
+    transition: transform 0.3s;
+}
+
+.social-circle:hover { transform: translateY(-3px); }
+
+.bg-fb { background: #3b5998; }
+.bg-inst { background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fd5949 45%,#d6249f 60%,#285AEB 90%); }
+.bg-yt { background: #ff0000; }
+.bg-tg { background: #0088cc; }
+.bg-wa { background: #25d366; }
+.bg-vb { background: #7360f2; }
+
+.footer-bottom {
+    background: rgba(0,0,0,0.9);
+    padding: 15px;
+    text-align: center;
+    font-size: 0.85rem;
+    color: #999;
+}
+
+/* ======================================== */
+/* --- АДАПТИВНІСТЬ --- */
+@media (max-width: 1200px) {
+    .quote-container { min-width: 90%; }
+    .search-container { max-width: 350px; }
+}
+
+@media (max-width: 991.98px) {
+    .navbar-custom .container {
+        flex-wrap: wrap;
+        justify-content: space-between;
+    }
+
+    .search-container {
+        order: 10;
+        max-width: 100%;
+        margin: 15px 0 5px 0;
+        flex-basis: 100%;
+    }
+
+    .footer-col { border-right: none; text-align: center; margin-bottom: 40px; }
+    .info-title { justify-content: center; }
+}
+
+@media (max-width: 767.98px) {
+    .quote-container { padding: 40px 25px; min-width: 100%; }
+    .quote-text { font-size: 1.6rem; }
+    .hero-section { min-height: 400px; padding: 100px 15px; }
+
+    div[style*="min-width: 140px"] {
+        min-width: 100px !important;
+        font-size: 0.8rem;
+    }
+
+    .arrow-left, .arrow-right { display: none; }
+}
+
+@media (max-width: 480px) {
+    .logo-text span { display: none; }
+    .ms-4 { margin-left: 0.5rem !important; }
+    .me-4 { margin-right: 0.5rem !important; }
+}
+
+/* ======================================== */
+/* --- КАРТКИ КНИГ --- */
+.book-card {
+    background-color: #e8e1d5 !important;
+    border: 1px solid rgba(184, 92, 56, 0.1) !important;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    border-radius: 15px;
+}
+
+.book-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 12px 25px rgba(0,0,0,0.1) !important;
+    background-color: #f0ede6 !important;
+}
+
+.image-container { border-radius: 10px 10px 0 0; padding: 20px; }
+.book-price { color: #b85c38; font-weight: 700; }
+
+.page-link {
+    color: #b85c38;
+    background-color: #e8e1d5;
+    border: none;
+}
+
+.page-item.active .page-link {
+    background-color: #b85c38;
+    border-color: #b85c38;
+}
+
+/* ======================================== */
+/* --- ФІЛЬТР --- */
+:root {
+    --bg-beige: #e8e1d5;
+    --accent-orange: #b85c38;
+    --dark-footer: #0d0a08;
+    --text-muted: #6c757d;
+    --white: #ffffff;
+}
+
+body {
+    background-color: #fcfaf7;
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+
+.filter-panel {
+    background-color: var(--bg-beige) !important;
+    border-radius: 15px;
+    position: sticky;
+    top: 20px;
+    align-self: flex-start;
+    border: none;
+    z-index: 10;
+}
+
+.filter-label {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #444;
+    margin-bottom: 8px;
+    display: block;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.form-control-filter {
+    border: none;
+    border-radius: 8px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    padding: 10px;
+}
+
+.genre-scroll-list {
+    max-height: 160px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--accent-orange) transparent;
+}
+
+.genre-scroll-list::-webkit-scrollbar {
+    width: 6px;
+}
+
+.genre-scroll-list::-webkit-scrollbar-thumb {
+    background-color: var(--accent-orange);
+    border-radius: 10px;
+}
+
+.form-check-input:checked {
+    background-color: #b85c38;
+    border-color: #b85c38;
+}
+
+.form-check-input:focus {
+    border-color: #b85c38;
+    box-shadow: 0 0 0 0.25rem rgba(184, 92, 56, 0.25);
+}
+
+.filter { position: sticky; top: 20px; }
+
+/* Активний стан */
+.btn-check:checked + .btn {
+    background-color: #b85c38 !important;
+    color: #fff !important;
+    border: none !important;
+}
+
+/* Hover */
+.btn-check + .btn:hover {
+    background-color: #b85c38 !important;
+    color: #fff;
+}
+
+/* Фокус */
+.btn-check:focus + .btn {
+    box-shadow: 0 0 0 0.2rem rgba(184, 92, 56, 0.25);
+}
+
+.form-control-filter:focus {
+    border-color: #b85c38;
+    box-shadow: 0 0 0 0.2rem rgba(184, 92, 56, 0.25);
+}
+
+
+
+
+
+
+
+
+
+
+.book-details-card {
+    background-color: #e8e1d5;
+    border-radius: 15px;
+}
+
+.book-image-placeholder {
+    background-color: #e0e0e0;
+    min-height: 350px;
+}
+
+.price-text {
+    color: #b85c38;
+}
+
+.btn-outline-custom {
+    border: 1px solid #b85c38;
+    color: #b85c38;
+    background: transparent;
+    border-radius: 10px;
+}
+
+.badge-grey {
+    background-color: #9ea2a6;
+    color: white;
+    font-weight: normal;
+}
+
+.badge-outline-grey {
+    border: 1px solid #9ea2a6;
+    color: #333;
+    background: transparent;
+}
+
+.border-table {
+    border-right: 3px solid #dee2e6;
+}

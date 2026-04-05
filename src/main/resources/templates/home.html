@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="#{page.title}">BookStore</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+
+<div class="main-wrapper">
+
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+
+    <section id="heroCarousel" class="carousel slide hero-section" data-bs-ride="carousel">
+
+        <div class="slider-arrow arrow-left" data-bs-target="#heroCarousel" data-bs-slide="prev" style="cursor: pointer;">
+            <i class="fa fa-chevron-left"></i>
+        </div>
+
+        <div class="carousel-inner container text-center">
+            <div class="carousel-item active">
+                <div class="quote-container mx-auto">
+                    <p class="quote-text" th:text="#{hero.quote1}">
+                        “We've all got both light and dark inside us. What matters is the part we choose to act on.”</p>
+                    <p class="quote-author" th:text="'— ' + #{hero.author1}">— J.K. Rowling</p>
+                </div>
+            </div>
+
+            <div class="carousel-item">
+                <div class="quote-container mx-auto">
+                    <p class="quote-text" th:text="#{hero.quote2}">
+                        “We’ve all got both light and dark inside us. What matters is the part we choose to act on. That’s who we really are.”</p>
+                    <p class="quote-author" th:text="'— ' + #{hero.author2}">— J.K. Rowling</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="slider-arrow arrow-right" data-bs-target="#heroCarousel" data-bs-slide="next" style="cursor: pointer;">
+            <i class="fa fa-chevron-right"></i>
+        </div>
+    </section>
+
+</div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

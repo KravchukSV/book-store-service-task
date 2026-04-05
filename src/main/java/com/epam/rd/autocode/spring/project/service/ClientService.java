@@ -2,11 +2,12 @@ package com.epam.rd.autocode.spring.project.service;
 
 import com.epam.rd.autocode.spring.project.dto.ClientDTO;
 
+import org.springframework.data.domain.Pageable;
 import java.util.List;
 
 public interface ClientService {
 
-    List<ClientDTO> getAllClients();
+    List<ClientDTO> getAllClients(Pageable pageable);
 
     ClientDTO getClientByEmail(String email);
 

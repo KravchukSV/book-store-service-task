@@ -14,17 +14,18 @@ import java.math.BigDecimal;
 @Setter
 public class ClientDTO{
 
-    @Email
-    @NotBlank
+    @NotBlank(message = "{validation.user.email.required}")
+    @Email(message = "{validation.user.email.format}")
     private String email;
 
-    @Size(min = 6, max = 100)
+    @NotBlank(message = "{validation.user.password.required}")
+    @Size(min = 6, message = "{validation.user.password.length}")
     private String password;
 
-    @NotEmpty
+    @NotBlank(message = "{validation.user.name}")
     private String name;
 
-    @NotNull
-    @DecimalMin(value = "0.0", inclusive = true)
+    @NotNull(message = "{validation.user.balance.min}")
+    @DecimalMin(value = "0.0", message = "{validation.user.balance.min}")
     private BigDecimal balance;
 }
