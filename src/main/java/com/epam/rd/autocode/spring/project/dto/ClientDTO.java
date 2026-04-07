@@ -14,6 +14,8 @@ import java.math.BigDecimal;
 @Setter
 public class ClientDTO{
 
+    private Long id;
+
     @NotBlank(message = "{validation.user.email.required}")
     @Email(message = "{validation.user.email.format}")
     private String email;
@@ -28,4 +30,14 @@ public class ClientDTO{
     @NotNull(message = "{validation.user.balance.min}")
     @DecimalMin(value = "0.0", message = "{validation.user.balance.min}")
     private BigDecimal balance;
+
+    @Override
+    public String toString() {
+        return "ClientDTO{" +
+                "email='" + email + '\'' +
+                ", password='" + password + '\'' +
+                ", name='" + name + '\'' +
+                ", balance=" + balance +
+                '}';
+    }
 }

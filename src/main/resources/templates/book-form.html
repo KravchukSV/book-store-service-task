@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="'BookStore | ' + (${book.name == null} ? #{book.add_book} : #{book.edit_book})"></title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+
+<div class="main-wrapper">
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <main class="container my-5">
+        <div class="row justify-content-center">
+            <div th:replace="~{fragments/profile-side :: profile-side}"></div>
+            <div class="col-lg-8">
+                <div class="card custom-details-card p-4 shadow-sm border-0">
+
+                    <div class="d-flex align-items-center mb-4">
+                        <i class="fas fa-book fa-2x text-custom me-3"></i>
+                        <h2 class="mb-0" th:text="${book.name == null} ? #{book.add_book} : #{book.edit_book}"></h2>
+                    </div>
+
+                    <hr class="mb-4">
+
+                    <form th:object="${book}"
+                          th:action="${book.name == null ? '/books/add' : '/books/edit/' + book.name}"
+                          method="post">
+
+                        <div class="row g-3">
+
+                            <div class="col-md-12">
+                                <label class="form-label fw-bold small text-uppercase" th:text="#{book.name}">Book name</label>
+                                <input type="text" th:field="*{name}" class="form-control form-control-filter"
+                                       th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'"
+                                       th:readonly="${book.name != null}">
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold small text-uppercase" th:text="#{book.author}">Author</label>
+                                <input type="text" th:field="*{author}" class="form-control form-control-filter"
+                                       th:classappend="${#fields.hasErrors('author')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('author')}" th:errors="*{author}"></div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold small text-uppercase" th:text="#{book.genre}">Genre</label>
+                                <input type="text" th:field="*{genre}" list="genreOptions" class="form-control form-control-filter"
+                                       th:classappend="${#fields.hasErrors('genre')} ? 'is-invalid'">
+                                <datalist id="genreOptions">
+                                    <option th:each="g : ${genres}" th:value="${g}"></option>
+                                </datalist>
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('genre')}" th:errors="*{genre}"></div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="filter-label" th:text="#{book.publicationDate}">Publication Date</label>
+                                <input type="date" th:field="*{publicationDate}"
+                                       class="form-control form-control-filter"
+                                       th:classappend="${#fields.hasErrors('publicationDate')} ? 'is-invalid'">
+                                <div class="invalid-feedback fw-bold" th:if="${#fields.hasErrors('publicationDate')}" th:errors="*{publicationDate}"></div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="filter-label" th:text="#{book.ageGroup}">Age Group</label>
+                                <select th:field="*{ageGroup}" class="form-select form-control-filter"
+                                        th:classappend="${#fields.hasErrors('ageGroup')} ? 'is-invalid'">
+                                    <option value="" th:text="#{book.create.choose_age}">Choose an age category...</option>
+                                    <option th:each="age : ${ageGroups}"
+                                            th:value="${age}"
+                                            th:text="${age}">
+                                    </option>
+                                </select>
+                                <div class="invalid-feedback fw-bold" th:errors="*{ageGroup}"></div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="filter-label" th:text="#{book.language}">Language</label>
+                                <select th:field="*{language}" class="form-select form-control-filter"
+                                        th:classappend="${#fields.hasErrors('language')} ? 'is-invalid'">
+                                    <option value="" th:text="#{book.create.choose_language}">Choose language...</option>
+                                    <option th:each="lang : ${languages}"
+                                            th:value="${lang}"
+                                            th:text="${lang}">
+                                    </option>
+                                </select>
+                                <div class="invalid-feedback fw-bold" th:errors="*{language}"></div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold small text-uppercase" th:text="#{book.price}"></label>
+                                <div class="input-group">
+                                    <span class="input-group-text">$</span>
+                                    <input type="number" step="0.01" th:field="*{price}" class="form-control form-control-filter"
+                                           th:classappend="${#fields.hasErrors('price')} ? 'is-invalid'">
+                                </div>
+                                <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('price')}" th:errors="*{price}"></div>
+                            </div>
+
+
+                            <div class="col-md-12">
+                                <label class="form-label fw-bold small text-uppercase" th:text="#{book.description}">Description</label>
+                                <textarea th:field="*{description}" class="form-control form-control-filter" rows="4"
+                                          th:classappend="${#fields.hasErrors('description')} ? 'is-invalid'"></textarea>
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></div>
+                            </div>
+
+                        </div>
+
+                        <div class="d-flex justify-content-end gap-2 mt-4">
+                            <button type="submit" class="btn custom-orange-btn px-5" th:text="#{book.create.save}">Save</button>
+                        </div>
+                    </form>
+
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</html>

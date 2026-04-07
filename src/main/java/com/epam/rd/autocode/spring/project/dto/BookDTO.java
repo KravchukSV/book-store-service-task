@@ -9,6 +9,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.springframework.format.annotation.DateTimeFormat;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -19,6 +20,8 @@ import java.time.LocalDate;
 @Setter
 public class BookDTO{
 
+    private Long id;
+
     @NotBlank(message = "{validation.book.name}")
     private String name;
     private String genre;
@@ -28,6 +31,7 @@ public class BookDTO{
     private BigDecimal price;
 
     @NotNull(message = "{validation.book.publication_date}")
+    @DateTimeFormat(pattern = "yyyy-MM-dd")
     private LocalDate publicationDate;
 
     @NotBlank(message = "{validation.book.author}")
@@ -40,4 +44,20 @@ public class BookDTO{
 
     @NotNull(message = "{validation.book.language}")
     private Language language;
+
+    @Override
+    public String toString() {
+        return "BookDTO{" +
+                "name='" + name + '\'' +
+                ", genre='" + genre + '\'' +
+                ", ageGroup=" + ageGroup +
+                ", price=" + price +
+                ", publicationDate=" + publicationDate +
+                ", author='" + author + '\'' +
+                ", pages=" + pages +
+                ", characteristics='" + characteristics + '\'' +
+                ", description='" + description + '\'' +
+                ", language=" + language +
+                '}';
+    }
 }

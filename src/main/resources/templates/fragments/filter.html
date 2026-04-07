@@ -26,7 +26,7 @@
             <div class="mb-3">
                 <label class="filter-label" th:text="#{book.author}">Author</label>
                 <input type="text" name="author" th:value="${filter != null ? filter.author() : ''}"
-                       class="form-control form-control-filter" placeholder="Пошук...">
+                       class="form-control form-control-filter" th:placeholder="#{filter.search}+'...'">
             </div>
 
             <div class="mb-3">
@@ -38,6 +38,19 @@
                                th:checked="${filter.ageGroups() != null && filter.ageGroups().contains(group)}">
                         <label class="btn btn-sm btn-outline-dark bg-white border-0 shadow-sm"
                                th:for="${'age-' + group}" th:text="${group}"></label>
+                    </th:block>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="filter-label small fw-bold" th:text="#{book.language}">Language</label>
+                <div class="d-flex flex-wrap gap-2">
+                    <th:block th:each="lang : ${T(com.epam.rd.autocode.spring.project.model.enums.Language).values()}">
+                        <input type="checkbox" class="btn-check" name="languages"
+                               th:id="${'language-' + lang}" th:value="${lang}"
+                               th:checked="${filter.languages() != null && filter.languages().contains(lang)}">
+                        <label class="btn btn-sm btn-outline-dark bg-white border-0 shadow-sm"
+                               th:for="${'language-' + lang}" th:text="${lang}"></label>
                     </th:block>
                 </div>
             </div>
@@ -67,7 +80,7 @@
                 </div>
             </div>
 
-            <button type="submit" class="btn btn-profile w-100 fw-bold shadow-sm mb-2" th:text="#{filter.search}">Search</button>
+            <button type="submit" class="btn custom-orange-btn w-100 fw-bold shadow-sm mb-2" th:text="#{filter.search}">Search</button>
             <a th:href="@{/books}" class="btn btn-link btn-sm w-100 text-decoration-none text-muted" th:text="#{filter.cast}">Cast</a>
         </form>
     </div>

@@ -12,6 +12,7 @@ import java.math.BigDecimal;
 @Getter
 @Setter
 public class CartItemDTO {
+    private Long id;
     private String bookName;
     private String author;
     private BigDecimal price;

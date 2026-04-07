@@ -16,7 +16,7 @@ import java.util.List;
 @Getter
 @Setter
 public class OrderDTO{
-
+    private Long id;
     @Email(message ="{validation.user.email.format}")
     @NotBlank(message = "{validation.order.client_email}")
     private String clientEmail;

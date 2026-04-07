@@ -22,6 +22,9 @@ public class BookSpecification {
             if (filter.ageGroups() != null && !filter.ageGroups().isEmpty()) {
                 predicates.add(root.get("ageGroup").in(filter.ageGroups()));
             }
+            if (filter.languages() != null && !filter.languages().isEmpty()) {
+                predicates.add(root.get("language").in(filter.languages()));
+            }
             if (filter.minPrice() != null) {
                 predicates.add(cb.greaterThanOrEqualTo(root.get("price"), filter.minPrice()));
             }

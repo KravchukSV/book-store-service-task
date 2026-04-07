@@ -1,6 +1,7 @@
 package com.epam.rd.autocode.spring.project.service;
 
 import com.epam.rd.autocode.spring.project.dto.OrderDTO;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
 import java.util.*;
@@ -14,4 +15,8 @@ public interface OrderService {
     OrderDTO addOrder(OrderDTO order);
 
     void processCheckout(String clientEmail);
+
+    Page<OrderDTO> getAllOrders(Pageable pageable);
+
+    void assignOrderToEmployee(Long id, String employeeEmail);
 }

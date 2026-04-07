@@ -23,21 +23,6 @@ public class GlobalExceptionHandler {
         this.messageSource = messageSource;
     }
 
-    @ExceptionHandler(MethodArgumentNotValidException.class)
-    @ResponseStatus(HttpStatus.BAD_REQUEST)
-    public String handleValidationExceptions(MethodArgumentNotValidException ex, Model model) {
-        log.warn("Validation failed: {} errors found", ex.getBindingResult().getErrorCount());
-
-        Map<String, String> errors = new HashMap<>();
-        ex.getBindingResult().getFieldErrors().forEach(error -> {
-            errors.put(error.getField(), error.getDefaultMessage());
-            log.debug("Field '{}' error: {}", error.getField(), error.getDefaultMessage());
-        });
-
-        model.addAttribute("errors", errors);
-        return "error/validation-error";
-    }
-
     @ExceptionHandler(NotFoundException.class)
     @ResponseStatus(HttpStatus.NOT_FOUND)
     public String handleNotFound(NotFoundException ex, Locale locale, Model model) {

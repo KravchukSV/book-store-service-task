@@ -38,20 +38,32 @@
                    th:classappend="${#locale.language == 'en' ? 'text-dark border-bottom border-dark' : 'text-muted'}">EN</a>
             </div>
 
-            <div class="d-flex align-items-center me-3">
+            <div class="d-flex align-items-center me-3" sec:authorize="!hasRole('EMPLOYEE')">
                 <a href="#" class="btn-icon-link me-3"><i class="fa-regular fa-heart fs-5"></i></a>
-                <a th:href="@{/cart}" class="btn-icon-link me-3"><i class="fa fa-shopping-cart fs-5"></i></a>
+                <a class="btn-icon-link position-relative ms-3" href="/cart">
+                    <i class="fas fa-shopping-cart" style="font-size: 1.2rem;"></i>
+                    <span th:if="${cartItemCount > 0}"
+                          th:text="${cartItemCount}"
+                          class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-orange shadow-sm"
+                          style="font-size: 0.65rem; padding: 0.35em 0.5em; border: 1px solid white;">
+        0
+    </span>
+                </a>
             </div>
 
             <div sec:authorize="isAnonymous()">
-                <a th:href="@{/login}" class="btn btn-profile">
+                <a th:href="@{/login}" class="btn custom-orange-btn">
                     <i class="fa fa-user me-2"></i><span th:text="#{nav.login}">Login</span>
+                </a>
+                <a th:href="@{/registration}" class="btn custom-orange-btn">
+                    <i class="fa fa-user-plus me-2"></i><span>Register</span>
                 </a>
             </div>
 
             <div sec:authorize="isAuthenticated()"
                  class="d-flex align-items-center bg-light rounded-pill px-3 py-1 border shadow-sm">
-                <div class="me-3 small fw-bold text-nowrap border-end pe-3">
+
+                <div class="me-3 small fw-bold text-nowrap border-end pe-3" sec:authorize="hasRole('CLIENT')">
                     <span class="text-muted" th:text="#{user.balance.label}">Balance:</span>
                     <span class="text-dark" th:text="${userBalance != null ? userBalance : '0'} + ' $'">250 $</span>
                 </div>
@@ -64,11 +76,12 @@
                     </a>
                     <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-2">
                         <li>
-                            <a class="dropdown-item" th:href="@{/profile}">
+                            <a class="dropdown-item" th:href="@{/{role}/profile(role=${#authorization.expression('hasRole(''EMPLOYEE'')') ? 'employees' : 'clients'})}">
                                 <i class="fa fa-id-card me-2"></i>
                                 <span th:text="#{nav.cabinet}">Cabinet</span>
                             </a>
                         </li>
+
                         <li><hr class="dropdown-divider"></li>
                         <li>
                             <form th:action="@{/logout}" method="post" class="m-0">
@@ -80,8 +93,9 @@
                         </li>
                     </ul>
                 </div>
-
         </div>
+
+
     </div>
 </nav>
 

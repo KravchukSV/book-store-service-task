@@ -17,10 +17,13 @@ public class CartItem {
     private Long id;
 
     @ManyToOne
-    private Client client; // Прив'язка до клієнта
+    @JoinColumn(name = "client_id")
+    private Client client;
 
     @ManyToOne
-    private Book book; // Прив'язка до книги
+    @JoinColumn(name = "book_id")
+    private Book book;
 
+    @Column(name = "quantity")
     private int quantity;
 }

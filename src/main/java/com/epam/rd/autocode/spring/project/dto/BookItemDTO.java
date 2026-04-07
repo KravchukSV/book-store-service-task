@@ -12,6 +12,7 @@ import lombok.Setter;
 @Getter
 @Setter
 public class BookItemDTO {
+    private Long id;
 
     @NotBlank(message = "{validation.book.name}")
     private String bookName;

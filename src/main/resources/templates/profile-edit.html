@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мій профіль | BookStore</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+
+<div class="main-wrapper">
+
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <main class="container my-5">
+        <div class="row">
+
+            <div th:replace="~{fragments/profile-side :: profile-side}"></div>
+
+            <div class="col-lg-7">
+                <div class="card p-5 shadow-sm border-0 rounded-4 custom-details-card">
+
+                    <div class="d-flex align-items-center mb-4">
+                        <i class="fas fa-user-cog fa-2x text-orange me-3"></i>
+                        <h2 class="mb-0 text-dark fw-bold" th:text="#{profile.edit}">Edit profile</h2>
+                    </div>
+
+                    <hr class="mb-4">
+
+                    <form method="post" th:object="${user}">
+                        <input type="hidden" th:if="${#authorization.expression('hasRole(''CLIENT'')')}" th:field="*{balance}">
+
+                        <div class="row g-4">
+
+                            <div class="col-md-12">
+                                <label class="filter-label small fw-bold text-uppercase" th:text="#{profile.email}">Email</label>
+                                <input type="email" th:field="*{email}"
+                                       class="form-control form-control-filter bg-light"
+                                       readonly>
+                            </div>
+
+                            <div class="col-md-12">
+                                <label class="filter-label small fw-bold text-uppercase" th:text="#{profile.password}">Password</label>
+                                <input type="password" th:field="*{password}"
+                                       class="form-control form-control-filter"
+                                       placeholder="Введіть новий пароль, щоб змінити"
+                                       th:classappend="${#fields.hasErrors('password')} ? 'is-invalid'">
+                                <div class="invalid-feedback fw-bold" th:errors="*{password}"></div>
+                            </div>
+
+                            <div class="col-md-12">
+                                <label class="filter-label small fw-bold text-uppercase" th:text="#{book.name}">Name</label>
+                                <input type="text" th:field="*{name}"
+                                       class="form-control form-control-filter"
+                                       th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'">
+                                <div class="invalid-feedback fw-bold" th:errors="*{name}"></div>
+                            </div>
+
+                            <div class="col-md-6" th:if="${#authorization.expression('hasRole(''EMPLOYEE'')')}">
+                                <label class="filter-label small fw-bold text-uppercase" th:text="#{profile.phone}">Phone</label>
+                                <input type="tel" th:field="*{phone}"
+                                       class="form-control form-control-filter">
+                            </div>
+
+                            <div class="col-md-6" th:if="${#authorization.expression('hasRole(''EMPLOYEE'')')}">
+                                <label class="filter-label small fw-bold text-uppercase" th:text="#{profile.birth_date}">Date of birth</label>
+                                <input type="date" th:field="*{birthDate}"
+                                       class="form-control form-control-filter">
+                            </div>
+
+                        </div>
+
+                        <div class="d-flex justify-content-end gap-3 mt-5">
+                            <button type="submit" class="btn custom-orange-btn px-5 py-2 shadow-sm rounded-pill" th:text="#{book.create.save}">
+                                <i class="fas fa-save me-2"></i>Save
+                            </button>
+                        </div>
+                    </form>
+
+
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+</div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

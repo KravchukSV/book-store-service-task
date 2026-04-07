@@ -4,23 +4,26 @@
 
 /* ======================================== */
 /* --- БАЗОВІ СТИЛІ --- */
-html, body {
+html {
     height: 100%;
-    margin: 0;
 }
 
 body {
+    min-height: 100%; /* Замість height: 100% для коректної прокрутки */
+    margin: 0;
     background: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)),
     url('../images/hero-bg.jpg') no-repeat center center fixed;
     background-size: cover;
     font-family: 'Montserrat', sans-serif;
     color: white;
+
+    /* Додаємо Flexbox для всього тіла */
     display: flex;
     flex-direction: column;
 }
 
 .main-wrapper {
-    flex: 1 0 auto;
+    flex: 1 0 auto; /* Розтягує контентну частину, виштовхуючи футер вниз */
 }
 
 /* ======================================== */
@@ -40,16 +43,17 @@ body {
 
 .nav-link-custom {
     color: #555 !important;
-    font-weight: 500;
-    font-size: 0.9rem;
-    margin: 0 10px;
 }
 
 .nav-link-custom:hover {
     color: #b85c38 !important;
 }
 
-.btn-profile {
+.nav-link-custom:focus {
+    color: #b85c38 !important;
+}
+
+.custom-orange-btn {
     background-color: #b85c38;
     color: white !important;
     border-radius: 20px;
@@ -58,10 +62,15 @@ body {
     border: none;
 }
 
-.btn-profile:hover {
+.custom-orange-btn:hover {
     background-color: #999;
 }
 
+
+.bg-orange {
+    background-color: #b85c38 !important;
+    color: white;
+}
 /* ======================================== */
 /* --- ПОШУК --- */
 .search-container {
@@ -73,8 +82,7 @@ body {
 
 .search-input {
     border-radius: 25px;
-    padding: 10px 20px;
-    padding-right: 50px;
+    padding: 10px 50px 10px 20px;
     border: 1px solid #ccc;
     background-color: #fcfaf7;
     font-size: 0.9rem;
@@ -172,8 +180,10 @@ body {
     background: rgba(0, 0, 0, 0.45);
     backdrop-filter: blur(12px);
     padding: 60px 0;
+    /* margin-top: auto; вже було у вас, це правильно */
     margin-top: auto;
     border-top: 1px solid rgba(255,255,255,0.1);
+    flex-shrink: 0; /* Щоб футер не стискався */
 }
 
 .footer-col {
@@ -247,7 +257,7 @@ body {
     .info-title { justify-content: center; }
 }
 
-@media (max-width: 767.98px) {
+@media (max-width: 768px) {
     .quote-container { padding: 40px 25px; min-width: 100%; }
     .quote-text { font-size: 1.6rem; }
     .hero-section { min-height: 400px; padding: 100px 15px; }
@@ -305,11 +315,7 @@ body {
     --white: #ffffff;
 }
 
-body {
-    background-color: #fcfaf7;
-    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-}
-
+/* Видалено дублюючий фон body, щоб не перебивати основний */
 .filter-panel {
     background-color: var(--bg-beige) !important;
     border-radius: 15px;
@@ -388,16 +394,7 @@ body {
     box-shadow: 0 0 0 0.2rem rgba(184, 92, 56, 0.25);
 }
 
-
-
-
-
-
-
-
-
-
-.book-details-card {
+.custom-details-card {
     background-color: #e8e1d5;
     border-radius: 15px;
 }
@@ -407,7 +404,7 @@ body {
     min-height: 350px;
 }
 
-.price-text {
+.text-orange {
     color: #b85c38;
 }
 

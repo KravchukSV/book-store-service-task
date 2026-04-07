@@ -16,28 +16,25 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         return http
                 .csrf(AbstractHttpConfigurer::disable)
+                .headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/css/**", "/js/**", "/images/**", "/favicon.ico").permitAll()
                         .requestMatchers("/error", "/error/**").permitAll()
-                        .requestMatchers("/").permitAll()
-                        .requestMatchers("/books", "/books/details/**").permitAll()
-                        .requestMatchers("/h2-console/**").permitAll()
+                        .requestMatchers("/", "/books", "/books/details/**", "/h2-console/**").permitAll()
+                        .requestMatchers("/registration", "/employees/registration", "/clients/registration").permitAll()
 
-                        .requestMatchers("/profile/**", "/profile/edit/**").authenticated()
+                        .requestMatchers("/clients/profile/**").hasRole("CLIENT")
+                        .requestMatchers("/cart/**", "/orders/submit").hasRole("CLIENT")
 
+                        .requestMatchers("/employees/profile/**").hasRole("EMPLOYEE")
                         .requestMatchers("/books/add", "/books/edit/**", "/books/delete/**").hasRole("EMPLOYEE")
-                        .requestMatchers("/orders/confirm/**").hasRole("EMPLOYEE")
-                        .requestMatchers("/clients", "/clients/**").hasRole("EMPLOYEE") // Список клієнтів та блок/розблок
-
-                        .requestMatchers("/cart/**").hasRole("CLIENT")
-                        .requestMatchers("/orders/submit").hasRole("CLIENT")
-                        .requestMatchers("/profile/delete-account").hasRole("CLIENT")
+                        .requestMatchers("/orders/confirm/**", "/clients", "/clients/**").hasRole("EMPLOYEE")
 
                         .anyRequest().authenticated()
                 )
                 .formLogin(form -> form
                         .usernameParameter("email")
-                        .defaultSuccessUrl("/", true)
+                        .defaultSuccessUrl("/", false)
                         .permitAll()
                 )
                 .logout(logout -> logout

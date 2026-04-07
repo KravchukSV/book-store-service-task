@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<div th:fragment="profile-side" class="col-lg-4 mb-4">
+    <div class="card custom-details-card p-4 shadow-sm border-0">
+        <div class="text-center mb-4">
+            <div class="mb-3">
+                <i sec:authorize="hasRole('EMPLOYEE')" class="fas fa-user-shield fa-5x text-secondary"></i>
+                <i sec:authorize="hasRole('CLIENT')" class="fas fa-user-circle fa-5x text-secondary"></i>
+            </div>
+
+            <h3 class="mb-0" th:text="${user.name}">Username</h3>
+            <p class="text-muted" th:text="${user.email}">user@example.com</p>
+
+            <div sec:authorize="hasRole('EMPLOYEE')" class="mt-2">
+                <span class="badge bg-dark px-3 py-2" th:text="#{profile.employee}">Employee</span>
+            </div>
+        </div>
+
+        <hr>
+
+        <div sec:authorize="hasRole('CLIENT')" class="mb-4">
+            <label class="text-muted small text-uppercase fw-bold" th:text="#{profile.balance}">Your balance</label>
+            <div class="d-flex align-items-center justify-content-between mt-1">
+                <span class="text-orange fs-2" th:text="${user.balance + ' $'}">0.00 $</span>
+                <button class="btn btn-sm btn-outline-custom" th:title="#{profile.up_balance}">
+                    <i class="fas fa-plus"></i>
+                </button>
+            </div>
+        </div>
+
+        <div sec:authorize="hasRole('EMPLOYEE')" class="mb-4">
+            <label class="text-muted small text-uppercase fw-bold" th:text="#{profile.management}">Management</label>
+            <div class="d-grid gap-2 mt-2">
+                <a href="/books/add" class="btn btn-sm btn-outline-custom text-start" th:text="#{profile.add_book}">
+                    <i class="fas fa-plus-circle me-2"></i>Add new book
+                </a>
+                <a href="/orders" class="btn btn-sm btn-outline-custom text-start" th:text="#{profile.all_orders}">
+                    <i class="fas fa-clipboard-list me-2"></i>All orders
+                </a>
+            </div>
+        </div>
+
+        <div class="d-grid gap-2">
+            <a  th:href="@{/{role}/profile/edit(role=${#authorization.expression('hasRole(''EMPLOYEE'')') ? 'employees' : 'clients'})}"
+                class="btn custom-orange-btn" th:text="#{profile.edit}">
+                <i class="fas fa-edit me-2"></i>Edit profile
+            </a>
+            <form th:action="@{/profile/delete-account}" method="post">
+                <button class="btn btn-outline-custom btn-sm w-100 mt-2" th:text="#{profile.delete}">Delete account</button>
+            </form>
+        </div>
+    </div>
+</div>

@@ -7,17 +7,21 @@ import com.epam.rd.autocode.spring.project.exception.NotFoundException;
 import com.epam.rd.autocode.spring.project.model.*;
 import com.epam.rd.autocode.spring.project.repo.*;
 import com.epam.rd.autocode.spring.project.service.OrderService;
-import jakarta.transaction.Transactional;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.modelmapper.ModelMapper;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class OrderServiceImpl implements OrderService {
 
     private final OrderRepository orderRepository;
@@ -27,124 +31,127 @@ public class OrderServiceImpl implements OrderService {
     private final CartItemRepository cartItemRepository;
     private final ModelMapper modelMapper;
 
-    public OrderServiceImpl(OrderRepository orderRepository, ClientRepository clientRepository, EmployeeRepository employeeRepository, BookRepository bookRepository, CartItemRepository cartItemRepository, ModelMapper modelMapper) {
-        this.orderRepository = orderRepository;
-        this.clientRepository = clientRepository;
-        this.employeeRepository = employeeRepository;
-        this.bookRepository = bookRepository;
-        this.cartItemRepository = cartItemRepository;
-        this.modelMapper = modelMapper;
+    @Override
+    @Transactional(readOnly = true)
+    public Page<OrderDTO> getAllOrders(Pageable pageable) {
+        return orderRepository.findAll(pageable)
+                .map(order -> modelMapper.map(order, OrderDTO.class));
     }
 
     @Override
-    public List<OrderDTO> getOrdersByClient(String clientEmail, Pageable pageable) {
-        log.debug("Fetching orders for client: email={}, pageable={}", clientEmail, pageable);
-
-        return orderRepository
-                .findAllByClient(clientRepository.findByEmail(clientEmail).orElseThrow(() -> {
-                    log.warn("Search failed: Client with email {} not found", clientEmail);
-                    return new NotFoundException();
-                }), pageable)
-                .stream().map(order -> modelMapper.map(order, OrderDTO.class))
+    @Transactional(readOnly = true)
+    public List<OrderDTO> getOrdersByClient(String email, Pageable pageable) {
+        return orderRepository.findByClientEmail(email, pageable).stream()
+                .map(order -> modelMapper.map(order, OrderDTO.class))
                 .toList();
     }
 
     @Override
-    public List<OrderDTO> getOrdersByEmployee(String employeeEmail, Pageable pageable) {
-        log.debug("Fetching orders for employee: email={}, pageable={}", employeeEmail, pageable);
-
-        return orderRepository
-                .findAllByEmployee(employeeRepository.findByEmail(employeeEmail).orElseThrow(() -> {
-                    log.warn("Search failed: Employee with email {} not found", employeeEmail);
-                    return new NotFoundException();
-                }), pageable)
-                .stream().map(order -> modelMapper.map(order, OrderDTO.class))
+    @Transactional(readOnly = true)
+    public List<OrderDTO> getOrdersByEmployee(String email, Pageable pageable) {
+        return orderRepository.findByEmployeeEmail(email, pageable).stream()
+                .map(order -> modelMapper.map(order, OrderDTO.class))
                 .toList();
     }
 
     @Override
     @Transactional
-    public OrderDTO addOrder(OrderDTO order) {
-        log.info("Initiating new order creation for client: {}", order.getClientEmail());
+    public void processCheckout(String clientEmail) {
+        log.info("Initiating checkout for client: {}", clientEmail);
 
-        Client client = clientRepository.findByEmail(order.getClientEmail()).orElseThrow(() -> {
-            log.error("Order creation failed: Client {} not found", order.getClientEmail());
-            return new NotFoundException();
-        });
+        List<CartItem> cartItems = cartItemRepository.findAllByClientEmail(clientEmail);
+        if (cartItems.isEmpty()) {
+            log.warn("Checkout failed: Cart is empty for {}", clientEmail);
+            throw new IllegalStateException("Кошик порожній");
+        }
+
+        OrderDTO orderDTO = new OrderDTO();
+        orderDTO.setClientEmail(clientEmail);
+        orderDTO.setBookItems(cartItems.stream()
+                .map(this::convertToBookItemDTO)
+                .toList());
+
+        addOrder(orderDTO);
+
+        cartItemRepository.deleteAllInBatch(cartItems);
+        log.info("Checkout successful. Cart cleared for client: {}", clientEmail);
+    }
+
+    @Override
+    @Transactional
+    public OrderDTO addOrder(OrderDTO orderDTO) {
+        log.info("Creating order record for client: {}", orderDTO.getClientEmail());
+
+        Client client = clientRepository.findByEmail(orderDTO.getClientEmail())
+                .orElseThrow(NotFoundException::new);
 
         Order orderEntity = new Order();
         orderEntity.setClient(client);
+        orderEntity.setOrderDate(LocalDateTime.now());
 
-        BigDecimal totalPrice = mapBookItemsToOrder(orderEntity, order.getBookItems());
-        log.debug("Calculated total price for order: {}", totalPrice);
+        BigDecimal totalAmount = processBookItemsMapping(orderEntity, orderDTO.getBookItems());
 
-        if (client.getBalance().compareTo(totalPrice) < 0) {
-            log.warn("Order rejected: Insufficient balance for client {}. Required: {}, Available: {}",
-                    client.getEmail(), totalPrice, client.getBalance());
-            throw new InsufficientBalanceException();
-        }
-
-        client.setBalance(client.getBalance().subtract(totalPrice));
-        orderEntity.setPrice(totalPrice);
+        deductBalance(client, totalAmount);
+        orderEntity.setPrice(totalAmount);
 
         Order savedOrder = orderRepository.save(orderEntity);
-        log.info("Order successfully created with ID: {} for client: {}", savedOrder.getId(), client.getEmail());
+        log.info("Order #{} saved. Total price: {}", savedOrder.getId(), totalAmount);
 
         return modelMapper.map(savedOrder, OrderDTO.class);
     }
 
     @Override
     @Transactional
-    public void processCheckout(String clientEmail) {
-        log.info("Starting checkout process for client: {}", clientEmail);
+    public void assignOrderToEmployee(Long id, String employeeEmail) {
+        Order order = orderRepository.findById(id)
+                .orElseThrow(NotFoundException::new);
 
-        List<CartItem> cartItems = cartItemRepository.findAllByClientEmail(clientEmail);
-
-        if (cartItems.isEmpty()) {
-            log.warn("Checkout failed: Cart is empty for client {}", clientEmail);
-            throw new IllegalStateException("Кошик порожній");
+        if (order.getEmployee() != null) {
+            log.warn("Order {} already taken by {}", id, order.getEmployee().getEmail());
+            throw new IllegalStateException();
         }
 
-        OrderDTO orderDTO = new OrderDTO();
-        orderDTO.setClientEmail(clientEmail);
+        Employee employee = employeeRepository.findByEmail(employeeEmail)
+                .orElseThrow(NotFoundException::new);
 
-        List<BookItemDTO> bookItemsDTO = cartItems.stream().map(cartItem -> {
-            BookItemDTO itemDTO = new BookItemDTO();
-            itemDTO.setBookName(cartItem.getBook().getName());
-            itemDTO.setQuantity(cartItem.getQuantity());
-            return itemDTO;
-        }).toList();
-
-        orderDTO.setBookItems(bookItemsDTO);
-
-        addOrder(orderDTO);
-
-        cartItemRepository.deleteByClient(clientRepository.findByEmail(clientEmail).orElseThrow());
-        log.info("Checkout completed and cart cleared for client: {}", clientEmail);
+        order.setEmployee(employee);
+        log.info("Order {} successfully assigned to {}", id, employeeEmail);
     }
 
-    private BigDecimal mapBookItemsToOrder(Order orderEntity, List<BookItemDTO> bookItemsDTO) {
-        BigDecimal totalPrice = BigDecimal.ZERO;
 
-        for (BookItemDTO bookItemDTO : bookItemsDTO) {
-            log.debug("Mapping book item: name={}, quantity={}", bookItemDTO.getBookName(), bookItemDTO.getQuantity());
-
-            Book book = bookRepository.findByName(bookItemDTO.getBookName())
-                    .orElseThrow(() -> {
-                        log.error("Mapping failed: Book '{}' not found", bookItemDTO.getBookName());
-                        return new NotFoundException();
-                    });
-
-            BookItem bookItemEntity = modelMapper.map(bookItemDTO, BookItem.class);
-            bookItemEntity.setBook(book);
-            bookItemEntity.setOrder(orderEntity);
-            bookItemEntity.setQuantity(bookItemDTO.getQuantity());
-
-            orderEntity.getBookItems().add(bookItemEntity);
-
-            totalPrice = totalPrice.add(book.getPrice().multiply(BigDecimal.valueOf(bookItemDTO.getQuantity())));
+    private void deductBalance(Client client, BigDecimal amount) {
+        if (client.getBalance().compareTo(amount) < 0) {
+            log.error("Payment failed for {}: balance={}, required={}",
+                    client.getEmail(), client.getBalance(), amount);
+            throw new InsufficientBalanceException();
         }
+        client.setBalance(client.getBalance().subtract(amount));
+    }
 
-        return totalPrice;
+    private BigDecimal processBookItemsMapping(Order orderEntity, List<BookItemDTO> itemsDTO) {
+        BigDecimal total = BigDecimal.ZERO;
+
+        for (BookItemDTO dto : itemsDTO) {
+            Book book = bookRepository.findByName(dto.getBookName())
+                    .orElseThrow(NotFoundException::new);
+
+            BookItem bookItem = new BookItem();
+            bookItem.setBook(book);
+            bookItem.setQuantity(dto.getQuantity());
+            bookItem.setOrder(orderEntity);
+
+            orderEntity.getBookItems().add(bookItem);
+
+            BigDecimal itemTotal = book.getPrice().multiply(BigDecimal.valueOf(dto.getQuantity()));
+            total = total.add(itemTotal);
+        }
+        return total;
+    }
+
+    private BookItemDTO convertToBookItemDTO(CartItem cartItem) {
+        BookItemDTO dto = new BookItemDTO();
+        dto.setBookName(cartItem.getBook().getName());
+        dto.setQuantity(cartItem.getQuantity());
+        return dto;
     }
 }
