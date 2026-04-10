@@ -5,6 +5,7 @@ import com.epam.rd.autocode.spring.project.model.enums.Language;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -28,6 +29,7 @@ public class BookDTO{
     private AgeGroup ageGroup;
 
     @NotNull(message = "{validation.book.price}")
+    @Positive
     private BigDecimal price;
 
     @NotNull(message = "{validation.book.publication_date}")

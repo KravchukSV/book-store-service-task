@@ -30,7 +30,6 @@ public class CartItemServiceImpl implements CartItemService {
     @Transactional(readOnly = true)
     public List<CartItemDTO> getCartItems(String email) {
         log.debug("Fetching cart items for client: {}", email);
-        // Використовуємо наш оптимізований метод репозиторію
         return cartItemRepository.findAllByClientEmail(email).stream()
                 .map(this::convertToDTO)
                 .toList();

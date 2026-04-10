@@ -92,6 +92,15 @@
                             </div>
 
                             <div class="col-md-4">
+                                <label class="form-label fw-bold small text-uppercase" th:text="#{book.pages}"></label>
+                                <div class="input-group">
+                                    <input type="number" step="1" th:field="*{pages}" class="form-control form-control-filter"
+                                           th:classappend="${#fields.hasErrors('pages')} ? 'is-invalid'">
+                                </div>
+                                <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('price')}" th:errors="*{pages}"></div>
+                            </div>
+
+                            <div class="col-md-4">
                                 <label class="form-label fw-bold small text-uppercase" th:text="#{book.price}"></label>
                                 <div class="input-group">
                                     <span class="input-group-text">$</span>

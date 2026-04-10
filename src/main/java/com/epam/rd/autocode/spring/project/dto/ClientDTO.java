@@ -29,7 +29,7 @@ public class ClientDTO{
 
     @NotNull(message = "{validation.user.balance.min}")
     @DecimalMin(value = "0.0", message = "{validation.user.balance.min}")
-    private BigDecimal balance;
+    private BigDecimal balance =  BigDecimal.ZERO;
 
     @Override
     public String toString() {

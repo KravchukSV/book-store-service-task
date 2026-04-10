@@ -2,6 +2,7 @@ package com.epam.rd.autocode.spring.project.conf;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
@@ -10,6 +11,7 @@ import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
 @EnableWebSecurity
+@EnableMethodSecurity
 public class SecurityConfig {
 
     @Bean
@@ -30,11 +32,13 @@ public class SecurityConfig {
                         .requestMatchers("/books/add", "/books/edit/**", "/books/delete/**").hasRole("EMPLOYEE")
                         .requestMatchers("/orders/confirm/**", "/clients", "/clients/**").hasRole("EMPLOYEE")
 
-                        .anyRequest().authenticated()
+                        .anyRequest().permitAll()
                 )
                 .formLogin(form -> form
-                        .usernameParameter("email")
-                        .defaultSuccessUrl("/", false)
+                        .loginPage("/login")
+                        .loginProcessingUrl("/login")
+                        .defaultSuccessUrl("/", true)
+                        .failureUrl("/login?error=true")
                         .permitAll()
                 )
                 .logout(logout -> logout

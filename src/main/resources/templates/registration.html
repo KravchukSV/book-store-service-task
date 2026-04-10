@@ -52,11 +52,7 @@
                             <input type="password" th:field="*{password}" class="form-control search-input" th:errorclass="is-invalid">
                             <div class="invalid-feedback" th:errors="*{password}"></div>
                         </div>
-                        <div class="mb-3">
-                            <label class="filter-label">Start balance</label>
-                            <input type="number" step="0.01" th:field="*{balance}" class="form-control search-input" th:errorclass="is-invalid">
-                            <div class="invalid-feedback" th:errors="*{balance}"></div>
-                        </div>
+
                         <button type="submit" class="custom-orange-btn w-100">Register</button>
                     </form>
                 </div>

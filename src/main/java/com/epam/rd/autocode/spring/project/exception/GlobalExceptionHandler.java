@@ -1,65 +1,71 @@
 package com.epam.rd.autocode.spring.project.exception;
 
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.MessageSource;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
-import java.util.HashMap;
 import java.util.Locale;
-import java.util.Map;
 
 @Slf4j
 @ControllerAdvice
+@RequiredArgsConstructor
 public class GlobalExceptionHandler {
 
     private final MessageSource messageSource;
 
-    public GlobalExceptionHandler(MessageSource messageSource) {
-        this.messageSource = messageSource;
-    }
-
-    @ExceptionHandler(NotFoundException.class)
+    @ExceptionHandler({NotFoundException.class, NoResourceFoundException.class})
     @ResponseStatus(HttpStatus.NOT_FOUND)
-    public String handleNotFound(NotFoundException ex, Locale locale, Model model) {
-        log.warn("Resource not found exception: {}", ex.getMessage());
-
-        String message = messageSource.getMessage("exception.not_found", null, locale);
-        model.addAttribute("errorMessage", message);
-        model.addAttribute("status", HttpStatus.NOT_FOUND.value());
-        return "error/generic-error";
+    public String handleNotFound(Exception ex, Locale locale, Model model) {
+        return buildErrorResponse("exception.not_found", HttpStatus.NOT_FOUND, ex, locale, model);
     }
 
-    @ExceptionHandler(InsufficientBalanceException.class)
+    @ExceptionHandler({InsufficientBalanceException.class, AlreadyExistException.class})
     @ResponseStatus(HttpStatus.BAD_REQUEST)
-    public String handleInsufficientBalance(InsufficientBalanceException ex, Locale locale, Model model) {
-        log.warn("Business logic error: Insufficient balance");
+    public String handleBadRequest(Exception ex, Locale locale, Model model) {
+        String key = ex instanceof InsufficientBalanceException
+                ? "exception.insufficient_balance"
+                : "exception.already_exist";
 
-        String message = messageSource.getMessage("exception.insufficient_balance", null, locale);
-        model.addAttribute("errorMessage", message);
-        return "error/generic-error";
+        return buildErrorResponse(key, HttpStatus.BAD_REQUEST, ex, locale, model);
     }
 
-    @ExceptionHandler(AlreadyExistException.class)
-    @ResponseStatus(HttpStatus.BAD_REQUEST)
-    public String handleAlreadyExist(AlreadyExistException ex, Locale locale, Model model) {
-        log.warn("Conflict error: Resource already exists");
-
-        String message = messageSource.getMessage("exception.already_exist", null, locale);
-        model.addAttribute("errorMessage", message);
-        return "error/generic-error";
+    @ExceptionHandler(AccessDeniedException.class)
+    public String handleAccessDenied(AccessDeniedException ex) {
+        log.warn("Access denied exception triggered. Rethrowing for Spring Security handling.");
+        throw ex;
     }
 
     @ExceptionHandler(Exception.class)
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
-    public String handleAllUncaughtException(Exception ex, Model model) {
-        log.error("UNEXPECTED SYSTEM ERROR: ", ex);
+    public String handleAllUncaughtException(Exception ex, Locale locale, Model model) {
+        return buildErrorResponse("exception.internal_error", HttpStatus.INTERNAL_SERVER_ERROR, ex, locale, model);
+    }
 
-        model.addAttribute("errorMessage", "An internal server error occurred. Please contact support.");
+    private String buildErrorResponse(String messageKey, HttpStatus status, Exception ex, Locale locale, Model model) {
+        if (status.is5xxServerError()) {
+            log.error("System error [{}]: {}", status.value(), ex.getMessage(), ex);
+        } else {
+            log.warn("Application error [{}]: {}", status.value(), ex.getMessage());
+        }
+
+        String message;
+        try {
+            message = messageSource.getMessage(messageKey, null, locale);
+        } catch (Exception e) {
+            log.error("Localization key '{}' missing for locale '{}'", messageKey, locale);
+            message = "An error occurred. Please try again later.";
+        }
+
+        model.addAttribute("errorMessage", message);
+        model.addAttribute("status", status.value());
+
         return "error/generic-error";
     }
 }

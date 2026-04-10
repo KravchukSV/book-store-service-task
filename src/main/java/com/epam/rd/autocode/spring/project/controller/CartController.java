@@ -6,9 +6,11 @@ import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.MessageSource;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.math.BigDecimal;
@@ -25,11 +27,9 @@ public class CartController {
     private final CartItemService cartItemService;
     private final MessageSource messageSource;
 
+    @PreAuthorize("hasRole('CLIENT')")
     @GetMapping
-    public String showCart(Principal principal, Model model) {
-        if (principal == null) {
-            return "redirect:/login";
-        }
+    public ModelAndView showCart(Principal principal) {
 
         List<CartItemDTO> cartItems = cartItemService.getCartItems(principal.getName());
 
@@ -37,14 +37,17 @@ public class CartController {
                 .map(CartItemDTO::getSubtotal)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-        model.addAttribute("cartItems", cartItems);
-        model.addAttribute("totalSum", totalSum);
+        ModelAndView mav = new ModelAndView("cart");
 
-        return "cart";
+        mav.addObject("cartItems", cartItems);
+        mav.addObject("totalSum", totalSum);
+
+        return mav;
     }
 
+    @PreAuthorize("hasRole('CLIENT')")
     @PostMapping("/add/{bookName}")
-    public String addToCart(@PathVariable String bookName,
+    public ModelAndView addToCart(@PathVariable String bookName,
                             Principal principal,
                             HttpServletRequest request,
                             Locale locale,
@@ -56,22 +59,24 @@ public class CartController {
         redirectAttributes.addFlashAttribute("successMessage", message);
 
         String referer = request.getHeader("Referer");
-        return "redirect:" + ((referer != null) ? referer : "/books");
+        return new ModelAndView("redirect:" + ((referer != null) ? referer : "/books"));
     }
 
+    @PreAuthorize("hasRole('CLIENT')")
     @PostMapping("/remove/{bookName}")
-    public String removeFromCart(@PathVariable String bookName,
+    public ModelAndView removeFromCart(@PathVariable String bookName,
                                  Principal principal,
                                  HttpServletRequest request) {
 
         cartItemService.removeFromCart(principal.getName(), bookName);
 
         String referer = request.getHeader("Referer");
-        return "redirect:" + ((referer != null) ? referer : "/cart");
+        return new ModelAndView("redirect:" + ((referer != null) ? referer : "/cart"));
     }
 
+    @PreAuthorize("hasRole('CLIENT')")
     @PostMapping("/update")
-    public String updateCart(@RequestParam String bookName,
+    public ModelAndView updateCart(@RequestParam String bookName,
                              @RequestParam Integer quantity,
                              Principal principal,
                              HttpServletRequest request) {
@@ -79,6 +84,6 @@ public class CartController {
         cartItemService.updateQuantity(principal.getName(), bookName, quantity);
 
         String referer = request.getHeader("Referer");
-        return "redirect:" + ((referer != null) ? referer : "/cart");
+        return new  ModelAndView("redirect:" + ((referer != null) ? referer : "/cart"));
     }
 }

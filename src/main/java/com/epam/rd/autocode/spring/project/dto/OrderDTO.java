@@ -1,5 +1,6 @@
 package com.epam.rd.autocode.spring.project.dto;
 
+import com.epam.rd.autocode.spring.project.model.enums.OrderStatus;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import lombok.AllArgsConstructor;
@@ -32,4 +33,6 @@ public class OrderDTO{
 
     @NotEmpty(message ="{validation.order.books}")
     private List<@Valid BookItemDTO>  bookItems;
+
+    private OrderStatus status;
 }

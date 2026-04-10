@@ -12,6 +12,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -33,6 +34,7 @@ public class BookController {
         model.addAttribute("languages", Language.values());
         model.addAttribute("ageGroups", AgeGroup.values());
         model.addAttribute("genres", bookService.getAllGenres());
+
     }
 
     @GetMapping
@@ -47,62 +49,72 @@ public class BookController {
         mav.addObject("books", bookPage.getContent());
         mav.addObject("currentPage", bookPage.getNumber());
         mav.addObject("totalPages", bookPage.getTotalPages());
+        String sortString = pageable.getSort().toString()
+                .replace(": ", ",")
+                .toLowerCase();
+        mav.addObject("sort", sortString);
         return mav;
     }
 
     @GetMapping("/details/{name}")
-    public String detailsBooks(@PathVariable String name, Model model) {
-        model.addAttribute("book", bookService.getBookByName(name));
-        return "book-details";
+    public ModelAndView detailsBooks(@PathVariable String name) {
+        ModelAndView mav = new ModelAndView("book-details");
+        mav.addObject("book", bookService.getBookByName(name));
+        return mav;
     }
 
+    @PreAuthorize("hasRole('EMPLOYEE')")
     @GetMapping("/add")
-    public String showAddForm(Model model, Authentication authentication) {
-        if (!model.containsAttribute("book")) {
-            model.addAttribute("book", new BookDTO());
-        }
-        model.addAttribute("user", employeeService.getEmployeeByEmail(authentication.getName()));
-        return "book-form";
+    public ModelAndView showAddForm(Authentication authentication) {
+        ModelAndView mav = new ModelAndView("book-form");
+        mav.addObject("book", new BookDTO());
+        mav.addObject("user", employeeService.getEmployeeByEmail(authentication.getName()));
+        return mav;
     }
 
+    @PreAuthorize("hasRole('EMPLOYEE')")
     @PostMapping("/add")
-    public String addBook(@Valid @ModelAttribute("book") BookDTO bookDTO,
-                          BindingResult bindingResult,
-                          Authentication authentication,
-                          Model model) {
+    public ModelAndView addBook(@Valid @ModelAttribute("book") BookDTO bookDTO,
+                                BindingResult bindingResult,
+                                Authentication authentication) {
         if (bindingResult.hasErrors()) {
-            model.addAttribute("user", employeeService.getEmployeeByEmail(authentication.getName()));
-            return "book-form";
+            ModelAndView mav = new ModelAndView("book-form");
+            mav.addObject("user", employeeService.getEmployeeByEmail(authentication.getName()));
+            return mav;
         }
         bookService.addBook(bookDTO);
-        return "redirect:/books";
+        return new ModelAndView("redirect:/books");
     }
 
+    @PreAuthorize("hasRole('EMPLOYEE')")
     @GetMapping("/edit/{name}")
-    public String showEditForm(@PathVariable String name, Model model, Authentication authentication) {
-        model.addAttribute("book", bookService.getBookByName(name));
-        model.addAttribute("user", employeeService.getEmployeeByEmail(authentication.getName()));
-        return "book-form";
+    public ModelAndView showEditForm(@PathVariable String name, Authentication authentication) {
+        ModelAndView mav = new ModelAndView("book-form");
+        mav.addObject("book", bookService.getBookByName(name));
+        mav.addObject("user", employeeService.getEmployeeByEmail(authentication.getName()));
+        return mav;
     }
 
+    @PreAuthorize("hasRole('EMPLOYEE')")
     @PostMapping("/edit/{name}")
-    public String updateBook(@PathVariable String name,
-                             @Valid @ModelAttribute("book") BookDTO bookDTO,
-                             BindingResult bindingResult,
-                             Authentication authentication,
-                             Model model) {
+    public ModelAndView updateBook(@PathVariable String name,
+                                   @Valid @ModelAttribute("book") BookDTO bookDTO,
+                                   BindingResult bindingResult,
+                                   Authentication authentication) {
         if (bindingResult.hasErrors()) {
-            model.addAttribute("user", employeeService.getEmployeeByEmail(authentication.getName()));
-            return "book-form";
+            ModelAndView mav = new ModelAndView("book-form");
+            mav.addObject("user", employeeService.getEmployeeByEmail(authentication.getName()));
+            return mav;
         }
 
         bookService.updateBookByName(name, bookDTO);
-        return "redirect:/books/details/" + name;
+        return new ModelAndView("redirect:/books/details/" + name);
     }
 
+    @PreAuthorize("hasRole('EMPLOYEE')")
     @DeleteMapping("/delete/{name}")
-    public String deleteBook(@PathVariable String name) {
+    public ModelAndView deleteBook(@PathVariable String name) {
         bookService.deleteBookByName(name);
-        return "redirect:/books";
+        return new ModelAndView("redirect:/books");
     }
 }

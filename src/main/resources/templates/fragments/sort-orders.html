@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<div th:fragment="sort-order(baseUrl)" class="d-flex flex-wrap justify-content-between align-items-end mb-4 gap-3">
+
+  <div class="d-flex gap-2 mb-4">
+    <a th:href="@{${baseUrl}}"
+       class="btn btn-sm rounded-pill px-4"
+       th:classappend="${currentStatus == null} ? 'custom-orange-btn text-white' : 'btn-light text-muted'"
+       th:text="#{order.all}">
+      All
+    </a>
+
+    <a th:href="@{${baseUrl}(status='NEW')}"
+       class="btn btn-sm rounded-pill px-4"
+       th:classappend="${currentStatus?.name() == 'NEW'} ? 'custom-orange-btn text-white' : 'btn-light text-muted'"
+       th:text="#{order.new}">
+      New
+    </a>
+
+    <a th:href="@{${baseUrl}(status='IN_PROGRESS')}"
+       class="btn btn-sm rounded-pill px-4"
+       th:classappend="${currentStatus?.name() == 'IN_PROGRESS'} ? 'custom-orange-btn text-white' : 'btn-light text-muted'"
+       th:text="#{order.in_progress}">
+      In progress
+    </a>
+
+    <a th:href="@{${baseUrl}(status='COMPLETED')}"
+       class="btn btn-sm rounded-pill px-4"
+       th:classappend="${currentStatus?.name() == 'COMPLETED'} ? 'custom-orange-btn text-white' : 'btn-light text-muted'"
+       th:text="#{order.complete}">
+      Complete
+    </a>
+
+    <a th:href="@{${baseUrl}(status='CANCELLED')}"
+       class="btn btn-sm rounded-pill px-4"
+       th:classappend="${currentStatus?.name() == 'CANCELLED'} ? 'custom-orange-btn text-white' : 'btn-light text-muted'"
+       th:text="#{order.cancelled}">
+      Cancelled
+    </a>
+  </div>
+
+  <div style="min-width: 220px;">
+    <form th:action="@{${baseUrl}}" method="get" class="m-0">
+      <input type="hidden" name="status" th:value="${currentStatus}">
+
+      <label class="form-label fw-bold small text-uppercase text-muted mb-1" th:text="#{sort.label}">Sort By</label>
+      <select name="sort" class="form-select form-select-sm shadow-sm border-0 bg-white" onchange="this.form.submit()">
+        <option value="orderDate,desc"
+                th:selected="${sort == 'orderdate,desc'}"
+                th:text="#{sort.date.desc}"></option>
+
+        <option value="orderDate,asc"
+                th:selected="${sort == 'orderdate,asc'}"
+                th:text="#{sort.date.asc}"> </option>
+
+        <option value="price,desc"
+                th:selected="${sort == 'price,desc'}"
+                th:text="#{sort.price.desc}"></option>
+
+        <option value="price,asc"
+                th:selected="${sort == 'price,asc'}"
+                th:text="#{sort.price.asc}"></option>
+      </select>
+    </form>
+  </div>
+</div>
+</html>

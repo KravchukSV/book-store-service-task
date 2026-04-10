@@ -18,6 +18,9 @@
 
         <div class="row">
             <div class="col-lg-3">
+                <div class="mb-4">
+                    <div th:replace="~{fragments/sort-books :: sort-dropdown}"></div>
+                </div>
                 <div th:replace="~{fragments/filter :: filter}"></div>
             </div>
 
@@ -107,16 +110,28 @@
                 <nav class="mt-5" th:if="${totalPages > 1}">
                     <ul class="pagination justify-content-center">
                         <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
-                            <a class="page-link shadow-sm mx-1 rounded" th:href="@{/books(page=${currentPage - 1})}">
+                            <a class="page-link shadow-sm mx-1 rounded"
+                               th:href="@{/books(page=${currentPage - 1}, sort=${sort}, search=${search},
+                         minPrice=${filter.minPrice}, maxPrice=${filter.maxPrice},
+                         genre=${filter.genres}, language=${filter.languages})}">
                                 <i class="fa fa-chevron-left small"></i>
                             </a>
                         </li>
+
                         <li class="page-item" th:each="i : ${#numbers.sequence(0, totalPages - 1)}"
                             th:classappend="${currentPage == i} ? 'active'">
-                            <a class="page-link shadow-sm mx-1 rounded" th:href="@{/books(page=${i})}" th:text="${i + 1}">1</a>
+                            <a class="page-link shadow-sm mx-1 rounded"
+                               th:href="@{/books(page=${i}, sort=${sort}, search=${search},
+                         minPrice=${filter.minPrice}, maxPrice=${filter.maxPrice},
+                         genre=${filter.genres}, language=${filter.languages})}"
+                               th:text="${i + 1}">1</a>
                         </li>
+
                         <li class="page-item" th:classappend="${currentPage == totalPages - 1} ? 'disabled'">
-                            <a class="page-link shadow-sm mx-1 rounded" th:href="@{/books(page=${currentPage + 1})}">
+                            <a class="page-link shadow-sm mx-1 rounded"
+                               th:href="@{/books(page=${currentPage + 1}, sort=${sort}, search=${search},
+                         minPrice=${filter.minPrice}, maxPrice=${filter.maxPrice},
+                         genre=${filter.genres}, language=${filter.languages})}">
                                 <i class="fa fa-chevron-right small"></i>
                             </a>
                         </li>

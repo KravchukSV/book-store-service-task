@@ -4,17 +4,20 @@
 <div th:fragment="profile-side" class="col-lg-4 mb-4">
     <div class="card custom-details-card p-4 shadow-sm border-0">
         <div class="text-center mb-4">
-            <div class="mb-3">
-                <i sec:authorize="hasRole('EMPLOYEE')" class="fas fa-user-shield fa-5x text-secondary"></i>
-                <i sec:authorize="hasRole('CLIENT')" class="fas fa-user-circle fa-5x text-secondary"></i>
-            </div>
+            <a th:href="@{/{role}/profile(role=${#authorization.expression('hasRole(''EMPLOYEE'')') ? 'employees' : 'clients'})}"
+               class="text-dark text-decoration-none">
+                <div class="mb-3">
+                    <i sec:authorize="hasRole('EMPLOYEE')" class="fas fa-user-shield fa-5x text-secondary"></i>
+                    <i sec:authorize="hasRole('CLIENT')" class="fas fa-user-circle fa-5x text-secondary"></i>
+                </div>
 
-            <h3 class="mb-0" th:text="${user.name}">Username</h3>
-            <p class="text-muted" th:text="${user.email}">user@example.com</p>
+                <h3 class="mb-0" th:text="${user?.name}">Username</h3>
+                <p class="text-muted" th:text="${user?.email}">user@example.com</p>
 
-            <div sec:authorize="hasRole('EMPLOYEE')" class="mt-2">
-                <span class="badge bg-dark px-3 py-2" th:text="#{profile.employee}">Employee</span>
-            </div>
+                <div sec:authorize="hasRole('EMPLOYEE')" class="mt-2">
+                    <span class="badge bg-dark px-3 py-2" th:text="#{profile.employee}">Employee</span>
+                </div>
+            </a>
         </div>
 
         <hr>
@@ -22,7 +25,7 @@
         <div sec:authorize="hasRole('CLIENT')" class="mb-4">
             <label class="text-muted small text-uppercase fw-bold" th:text="#{profile.balance}">Your balance</label>
             <div class="d-flex align-items-center justify-content-between mt-1">
-                <span class="text-orange fs-2" th:text="${user.balance + ' $'}">0.00 $</span>
+                <span class="text-orange fs-2" th:text="${user?.balance + ' $'}">0.00 $</span>
                 <button class="btn btn-sm btn-outline-custom" th:title="#{profile.up_balance}">
                     <i class="fas fa-plus"></i>
                 </button>

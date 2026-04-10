@@ -21,35 +21,113 @@
             <div th:replace="~{fragments/profile-side :: profile-side}"></div>
 
             <div class="col-lg-8">
-                <div class="card custom-details-card p-4 shadow-sm border-0">
-                    <h4 class="mb-4">
-                        <i class="fas fa-history me-2"></i>
-                        <span sec:authorize="hasRole('CLIENT')" th:text="#{profile.my_orders}">My orders</span>
-                        <span sec:authorize="hasRole('EMPLOYEE')" th:text="#{profile.last_orders}">Latest system orders</span>
-                    </h4>
+                <div class="card p-5 shadow-sm border-0 rounded-4 custom-details-card">
 
-                    <div th:if="${#lists.isEmpty(orders)}" class="text-center py-5">
+                    <div sec:authorize="hasRole('CLIENT')"
+                         th:replace="~{fragments/sort-orders :: sort-order(baseUrl='/clients/profile')}"></div>
+
+                    <div sec:authorize="hasRole('EMPLOYEE')"
+                         th:replace="~{fragments/sort-orders :: sort-order(baseUrl='/employees/profile')}"></div>
+
+                    <div class="d-flex align-items-center mb-4">
+                        <i class="fas fa-history fa-2x text-orange me-3"></i>
+                        <h2 class="mb-0 text-dark fw-bold"
+                            sec:authorize="hasRole('CLIENT')" th:text="#{profile.my_orders}">My orders</h2>
+                        <h2 class="mb-0 text-dark fw-bold"
+                            sec:authorize="hasRole('EMPLOYEE')" th:text="#{profile.last_orders}">Latest system orders</h2>
+                    </div>
+
+                    <div th:if="${orderPage == null or orderPage.isEmpty()}" class="text-center py-5">
                         <i class="fas fa-box-open fa-3x text-muted mb-3"></i>
                         <p class="text-muted" th:text="#{profile.no_orders}">There are no orders yet.</p>
                     </div>
 
-                    <div th:unless="${#lists.isEmpty(orders)}" class="table-responsive">
-                        <table class="table align-middle">
-                            <thead class="text-muted small text-uppercase">
-                            <tr>
-                                <th style="width: 60px;">№</th>
-                                <th th:text="#{order.date}">Order date</th>
-                                <th class="text-end" th:text="#{book.price}">price</th>
-                            </tr>
-                            </thead>
-                            <tbody>
-                            <tr th:each="order, iterStat : ${orders}">
-                                <td class="fw-bold text-muted" th:text="${iterStat.count}">1</td>
-                                <td th:text="${#temporals.format(order.orderDate, 'dd.MM.yyyy HH:mm')}">05.04.2026 12:00</td>
-                                <td class="text-orange fw-bold text-end" th:text="${order.price + ' $'}">0.00 $</td>
-                            </tr>
-                            </tbody>
-                        </table>
+                    <div th:unless="${orderPage == null or orderPage.isEmpty()}">
+
+                        <div class="d-flex text-uppercase small fw-bold filter-label mb-3 px-4">
+                            <div style="width: 50px;">№</div>
+                            <div style="flex: 2;" th:text="#{order.date}">Order date</div>
+                            <div style="flex: 1;" class="text-center" th:text="#{book.price}">Price</div>
+                            <div style="flex: 2;" class="text-end" th:text="#{order.status}">Status / Action</div>
+                        </div>
+
+                        <div th:each="order, iterStat : ${orderPage.content}"
+                             class="d-flex align-items-center bg-white shadow-sm p-4 mb-3 rounded-3">
+
+                            <div style="width: 50px;" class="fw-bold text-muted"
+                                 th:text="${orderPage.number * orderPage.size + iterStat.count}">
+                                1
+                            </div>
+
+                            <div style="flex: 2;" class="text-dark small"
+                                 th:text="${#temporals.format(order.orderDate, 'dd.MM.yyyy HH:mm')}">
+                                06.04.2026 16:36
+                            </div>
+
+                            <div style="flex: 1;" class="text-center fw-bold text-dark fs-5"
+                                 th:text="${order.price} + ' $'">
+                                18.99 $
+                            </div>
+
+                            <div style="flex: 2;" class="text-end">
+                                <div class="d-flex flex-column align-items-end">
+
+                        <span class="badge rounded-pill px-3 py-2 mb-1 text-white fw-normal"
+                              th:classappend="${order?.status.name() == 'COMPLETED'} ? 'bg-success' :
+                              (${order?.status.name() == 'CANCELLED'} ? 'bg-secondary' : 'bg-orange')"
+                              th:text="${order?.status}">
+                            NEW
+                        </span>
+                                    <form  sec:authorize="hasRole('CLIENT')"
+                                           th:if="${order?.status.name() == 'NEW' || order?.status.name() == 'IN_PROGRESS'}"
+                                          th:action="@{/orders/cancel/{id}(id=${order.id})}"
+                                          method="post" class="m-0 mt-1">
+                                        <button type="submit" class="btn btn-sm text-danger p-0 border-0 bg-transparent small fw-bold">
+                                            <i class="fas fa-times me-1"></i>
+                                            <i  th:text="#{order.cancel}" ></i>
+                                        </button>
+                                    </form>
+
+                                    <form  sec:authorize="hasRole('EMPLOYEE')"
+                                           th:if="${order?.status.name() == 'IN_PROGRESS'}"
+                                           th:action="@{/orders/perform/{id}(id=${order.id})}"
+                                           method="post" class="m-0 mt-1">
+                                        <button type="submit" class="btn btn-sm text-success p-0 border-0 bg-transparent small fw-bold">
+                                            <i class="fas fa-check me-1"></i>
+                                            <i th:text="#{order.perform}" ></i>
+                                        </button>
+                                    </form>
+
+                                    <div th:if="${order.employeeEmail != null}"
+                                         class="text-muted mt-1" style="font-size: 0.7rem;"
+                                         th:text="${order.employeeEmail}">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <nav class="mt-5" th:if="${orderPage.totalPages > 1}">
+                            <ul class="pagination justify-content-center">
+                                <li class="page-item" th:classappend="${orderPage.first} ? 'disabled'">
+                                    <a class="page-link shadow-sm mx-1 rounded border-0"
+                                       th:href="@{/clients/profile(page=${orderPage.number - 1}, status=${currentStatus}, sort=${sort})}">
+                                        <i class="fa fa-chevron-left small"></i>
+                                    </a>
+                                </li>
+                                <li class="page-item" th:each="i : ${#numbers.sequence(0, orderPage.totalPages - 1)}"
+                                    th:classappend="${orderPage.number == i} ? 'active'">
+                                    <a class="page-link shadow-sm mx-1 rounded border-0"
+                                       th:href="@{/clients/profile(page=${i}, status=${currentStatus}, sort=${sort})}"
+                                       th:text="${i + 1}">1</a>
+                                </li>
+                                <li class="page-item" th:classappend="${orderPage.last} ? 'disabled'">
+                                    <a class="page-link shadow-sm mx-1 rounded border-0"
+                                       th:href="@{/clients/profile(page=${orderPage.number + 1}, status=${currentStatus}, sort=${sort})}">
+                                        <i class="fa fa-chevron-right small"></i>
+                                    </a>
+                                </li>
+                            </ul>
+                        </nav>
                     </div>
                 </div>
             </div>

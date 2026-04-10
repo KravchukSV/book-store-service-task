@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <title>Керування замовленнями | BookStore</title>
@@ -14,75 +14,95 @@
 
     <main class="container my-5">
 
-        <div class="card p-5 shadow-sm border-0 rounded-4 custom-details-card">
+        <div class="row">
 
-            <div class="d-flex align-items-center mb-4">
-                <i class="fas fa-tasks fa-2x text-orange me-3"></i>
-                <h2 class="mb-0 text-dark fw-bold" th:text="#{order.queue}">Order queue</h2>
-            </div>
+            <div th:replace="~{fragments/profile-side :: profile-side}"></div>
 
-            <div class="d-flex text-uppercase small fw-bold filter-label mb-3 px-4">
-                <div style="flex: 2;" th:text="#{order.client}">Client</div>
-                <div style="flex: 1;" class="text-center"  th:text="#{order.date}">Order date</div>
-                <div style="flex: 1;" class="text-center" th:text="#{book.price}">Price</div>
-                <div style="flex: 1;" class="text-end" th:text="#{order.status}">Status / Action</div>
-            </div>
+            <div class="col-lg-8">
 
-            <div th:each="order : ${orderPage.content}"
-                 class="d-flex align-items-center bg-white shadow-sm p-4 mb-3 rounded-3">
+                <div class="card p-5 shadow-sm border-0 rounded-4 custom-details-card">
 
-                <div style="flex: 2;" class="fw-bold text-dark text-truncate pe-3" th:text="${order.clientEmail}">
-                    client1@example.com
-                </div>
+                    <div th:replace="~{fragments/sort-orders :: sort-order(baseUrl='/orders')}"></div>
 
-                <div style="flex: 1;" class="text-center text-muted small"
-                     th:text="${#temporals.format(order.orderDate, 'dd.MM.yyyy HH:mm')}">
-                    06.04.2026 16:36
-                </div>
-
-                <div style="flex: 1;" class="text-center fw-bold text-dark" th:text="${order.price} + ' $'">
-                    18.99 $
-                </div>
-
-                <div style="flex: 1;" class="text-end">
-                    <form th:if="${order.employeeEmail == null}"
-                          th:action="@{/employees/orders/confirm/{id}(id=${order.id})}"
-                          method="post" class="m-0">
-                        <button type="submit" class="btn custom-orange-btn px-4 py-2 rounded-3 shadow-sm w-100" style="max-width: 120px;">
-                            Accept
-                        </button>
-                    </form>
-
-                    <div th:if="${order.employeeEmail != null}" class="small text-muted text-truncate">
-                        <span class="badge bg-orange rounded-pill px-3 py-2 mb-1">In work</span>
-                        <div th:text="${order.employeeEmail}" style="font-size: 0.7rem;"></div>
+                    <div class="d-flex align-items-center mb-4">
+                        <i class="fas fa-tasks fa-2x text-orange me-3"></i>
+                        <h2 class="mb-0 text-dark fw-bold" th:text="#{order.queue}">Order queue</h2>
                     </div>
+
+                    <div class="d-flex text-uppercase small fw-bold filter-label mb-3 px-4">
+                        <div style="flex: 2;" th:text="#{order.client}">Client</div>
+                        <div style="flex: 1;" class="text-center"  th:text="#{order.date}">Order date</div>
+                        <div style="flex: 1;" class="text-center" th:text="#{book.price}">Price</div>
+                        <div style="flex: 1;" class="text-end" th:text="#{order.status}">Status / Action</div>
+                    </div>
+
+                    <div th:each="order : ${orderPage.content}"
+                         class="d-flex align-items-center bg-white shadow-sm p-4 mb-3 rounded-3">
+
+                        <div style="flex: 2;" class="fw-bold text-dark text-truncate pe-3" th:text="${order.clientEmail}">
+                            client1@example.com
+                        </div>
+
+                        <div style="flex: 1;" class="text-center text-muted small"
+                             th:text="${#temporals.format(order.orderDate, 'dd.MM.yyyy HH:mm')}">
+                            06.04.2026 16:36
+                        </div>
+
+                        <div style="flex: 1;" class="text-center fw-bold text-dark" th:text="${order.price} + ' $'">
+                            18.99 $
+                        </div>
+
+                        <div style="flex: 1;" class="text-end">
+                            <form th:if="${order.employeeEmail == null}"
+                                  th:action="@{/employees/orders/confirm/{id}(id=${order.id})}"
+                                  method="post" class="m-0">
+                                <button type="submit" class="btn custom-orange-btn" style="max-width: 120px;" th:text="#{order.accept}">
+                                    Accept
+                                </button>
+                            </form>
+
+                            <div th:if="${order.employeeEmail != null}" class="small text-muted text-truncate">
+                         <span class="badge rounded-pill px-3 py-2 mb-1 text-white fw-normal"
+                               th:classappend="${order.status.name() == 'COMPLETED'} ? 'bg-success' :
+                              (${order.status.name() == 'CANCELLED'} ? 'bg-secondary' : 'bg-orange')"
+                               th:text="${order.status}">
+                            NEW
+                        </span>
+                                <div th:text="${order.employeeEmail}" style="font-size: 0.7rem;"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <nav class="mt-5" th:if="${orderPage.totalPages > 1}">
+                        <ul class="pagination justify-content-center">
+
+                            <li class="page-item" th:classappend="${orderPage.first} ? 'disabled'">
+                                <a class="page-link shadow-sm mx-1 rounded"
+                                   th:href="@{/orders(page=${orderPage.number - 1}, status=${currentStatus})}">
+                                    <i class="fa fa-chevron-left small"></i>
+                                </a>
+                            </li>
+
+                            <li class="page-item" th:each="i : ${#numbers.sequence(0, orderPage.totalPages - 1)}"
+                                th:classappend="${orderPage.number == i} ? 'active'">
+                                <a class="page-link shadow-sm mx-1 rounded"
+                                   th:href="@{/orders(page=${i}, status=${currentStatus})}"
+                                   th:text="${i + 1}">
+                                    1
+                                </a>
+                            </li>
+
+                            <li class="page-item" th:classappend="${orderPage.last} ? 'disabled'">
+                                <a class="page-link shadow-sm mx-1 rounded"
+                                   th:href="@{/orders(page=${orderPage.number + 1}, status=${currentStatus})}">
+                                    <i class="fa fa-chevron-right small"></i>
+                                </a>
+                            </li>
+                        </ul>
+                    </nav>
                 </div>
             </div>
 
-            <nav th:if="${orderPage.totalPages > 1}" class="mt-4">
-                <ul class="pagination justify-content-center gap-2">
-                    <li class="page-item" th:classappend="${orderPage.first} ? 'disabled'">
-                        <a class="page-link border-0 rounded-circle text-orange bg-transparent"
-                           th:href="@{/employees/orders(page=${orderPage.number - 1})}">
-                            <i class="fas fa-chevron-left"></i>
-                        </a>
-                    </li>
-                    <li class="page-item" th:each="i : ${#numbers.sequence(0, orderPage.totalPages - 1)}">
-                        <a class="page-link border-0 rounded-circle px-3 py-2 shadow-sm"
-                           th:href="@{/employees/orders(page=${i})}"
-                           th:text="${i + 1}"
-                           th:classappend="${orderPage.number == i} ? 'custom-orange-btn text-white' : 'bg-white text-dark'">
-                        </a>
-                    </li>
-                    <li class="page-item" th:classappend="${orderPage.last} ? 'disabled'">
-                        <a class="page-link border-0 rounded-circle text-orange bg-transparent"
-                           th:href="@{/employees/orders(page=${orderPage.number + 1})}">
-                            <i class="fas fa-chevron-right"></i>
-                        </a>
-                    </li>
-                </ul>
-            </nav>
         </div>
 
     </main>

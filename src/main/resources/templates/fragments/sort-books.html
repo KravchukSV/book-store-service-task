@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<div th:fragment="sort-dropdown" class="filter-panel p-2">
+    <div class="mb-4">
+        <label class="form-label fw-bold small text-uppercase text-dark" th:text="#{sort.label}">Sort By</label>
+
+        <form th:action="@{/books}" method="get" class="m-0">
+            <input type="hidden" name="search" th:value="${search}">
+
+            <input type="hidden" name="minPrice" th:value="${filter.minPrice}">
+            <input type="hidden" name="maxPrice" th:value="${filter.maxPrice}">
+
+            <input type="hidden" name="author" th:value="${filter.author}">
+            <th:block th:each="age : ${filter.ageGroups}">
+                <input type="hidden" name="ageGroups" th:value="${age}">
+            </th:block>
+
+            <th:block th:each="g : ${filter.genres}">
+                <input type="hidden" name="genres" th:value="${g}">
+            </th:block>
+
+            <th:block th:each="lang : ${filter.languages}">
+                <input type="hidden" name="languages" th:value="${lang}">
+            </th:block>
+
+            <select name="sort" class="form-select shadow-sm border-0 bg-white" onchange="this.form.submit()">
+                <option value="name,asc"
+                        th:selected="${sort != null and (sort.toString().contains('name,asc') or sort.toString().contains('name: ASC'))}"
+                        th:text="#{sort.name.asc}">Name (A-Z)</option>
+
+                <option value="name,desc"
+                        th:selected="${sort != null and (sort.toString().contains('name,desc') or sort.toString().contains('name: DESC'))}"
+                        th:text="#{sort.name.desc}">Name (Z-A)</option>
+
+                <option value="price,asc"
+                        th:selected="${sort != null and (sort.toString().contains('price,asc') or sort.toString().contains('price: ASC'))}"
+                        th:text="#{sort.price.asc}">Price (Low to High)</option>
+
+                <option value="price,desc"
+                        th:selected="${sort != null and (sort.toString().contains('price,desc') or sort.toString().contains('price: DESC'))}"
+                        th:text="#{sort.price.desc}">Price (High to Low)</option>
+            </select>
+        </form>
+    </div>
+</div>
+</html>

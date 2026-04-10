@@ -35,6 +35,7 @@ CREATE TABLE orders (
                         employee_id BIGINT,
                         order_date TIMESTAMP NOT NULL,
                         price DECIMAL(19, 2) NOT NULL,
+                        status VARCHAR(20) NOT NULL DEFAULT 'NEW',
                         CONSTRAINT fk_order_client FOREIGN KEY (client_id) REFERENCES clients(id),
                         CONSTRAINT fk_order_employee FOREIGN KEY (employee_id) REFERENCES employees(id)
 );
