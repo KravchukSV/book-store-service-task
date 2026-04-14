@@ -37,9 +37,8 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(AccessDeniedException.class)
-    public String handleAccessDenied(AccessDeniedException ex) {
-        log.warn("Access denied exception triggered. Rethrowing for Spring Security handling.");
-        throw ex;
+    public String handleAccessDenied(AccessDeniedException ex, Locale locale, Model model) {
+        return buildErrorResponse("exception.forbidden", HttpStatus.FORBIDDEN, ex, locale, model);
     }
 
     @ExceptionHandler(Exception.class)

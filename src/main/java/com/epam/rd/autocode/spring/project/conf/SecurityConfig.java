@@ -25,7 +25,7 @@ public class SecurityConfig {
                         .requestMatchers("/", "/books", "/books/details/**", "/h2-console/**").permitAll()
                         .requestMatchers("/registration", "/employees/registration", "/clients/registration").permitAll()
 
-                        .requestMatchers("/clients/profile/**", "clients/delete").hasRole("CLIENT")
+                        .requestMatchers("/clients/profile/**", "/clients/delete").hasRole("CLIENT")
                         .requestMatchers("/cart/**", "/orders/submit").hasRole("CLIENT")
 
                         .requestMatchers("/employees/profile/**").hasRole("EMPLOYEE")

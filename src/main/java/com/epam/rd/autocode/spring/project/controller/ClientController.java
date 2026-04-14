@@ -28,7 +28,6 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.security.Principal;
 import java.util.Locale;
 
-@Slf4j
 @Controller
 @RequestMapping("/clients")
 @RequiredArgsConstructor
@@ -77,7 +76,7 @@ public class ClientController {
     @GetMapping("/profile")
     public ModelAndView showProfile(Principal principal,
                                     @RequestParam(required = false) OrderStatus status,
-                                    @PageableDefault(page = 0, size = 10, sort = "orderDate", direction = Sort.Direction.DESC) Pageable pageable) {
+                                    @PageableDefault(page = 0, size = 10, sort = "status", direction = Sort.Direction.DESC) Pageable pageable) {
         String email = principal.getName();
 
         Page<OrderDTO> orderPage = orderService.getOrdersByClient(email, pageable, status);
@@ -87,14 +86,17 @@ public class ClientController {
 
         ModelAndView mav = new ModelAndView("profile");
 
-        mav.addObject("user", client);
-        mav.addObject("orderPage", orderPage);
-        mav.addObject("currentStatus", status);
-
         String sortString = pageable.getSort().toString()
                 .replace(": ", ",")
                 .toLowerCase();
+
+        mav.addObject("user", client);
+        mav.addObject("currentStatus", status);
+        mav.addObject("orderPage", orderPage);
+        mav.addObject("currentPage", orderPage.getNumber());
+        mav.addObject("totalPages", orderPage.getTotalPages());
         mav.addObject("sort", sortString);
+
 
         return mav;
     }
@@ -116,7 +118,6 @@ public class ClientController {
                                 RedirectAttributes redirectAttributes) {
 
         if (bindingResult.hasErrors()) {
-            log.warn("Profile update validation failed for user: {}", clientDTO.getEmail());
             return new  ModelAndView("profile-edit");
         }
 
@@ -143,7 +144,10 @@ public class ClientController {
 
     @PostMapping("/delete")
     @PreAuthorize("hasRole('CLIENT')")
-    public String deleteAccount(Principal principal, RedirectAttributes redirectAttributes, HttpServletRequest request) {
+    public String deleteAccount(Principal principal,
+                                Locale locale,
+                                RedirectAttributes redirectAttributes,
+                                HttpServletRequest request) {
         try {
             clientService.deleteClientByEmail(principal.getName());
 
@@ -156,7 +160,8 @@ public class ClientController {
 
             return "redirect:/?deleted=true";
         } catch (IllegalStateException e) {
-            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+            String message = messageSource.getMessage("message.profile.delete.fail", null, locale);
+            redirectAttributes.addFlashAttribute("errorMessage", message);
             return "redirect:/clients/profile";
         }
     }

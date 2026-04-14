@@ -45,10 +45,6 @@
                             <i class="fa fa-shopping-cart me-2"></i> Add to cart
                         </button>
                     </form>
-                    <button class="btn custom-orange-btn btn-lg px-4 rounded-3 shadow-sm"
-                            sec:authorize="!hasRole('EMPLOYEE')">
-                        <i class="fa-regular fa-heart"></i>
-                    </button>
 
                     <form th:action="@{/books/edit/{name}(name=${book.name})}" method="GET" class="m-0"
                           sec:authorize="hasRole('EMPLOYEE')">

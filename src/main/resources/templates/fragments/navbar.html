@@ -39,7 +39,6 @@
             </div>
 
             <div class="d-flex align-items-center me-3" sec:authorize="!hasRole('EMPLOYEE')">
-                <a href="#" class="btn-icon-link me-3"><i class="fa-regular fa-heart fs-5"></i></a>
                 <a class="btn-icon-link position-relative ms-3" href="/cart">
                     <i class="fas fa-shopping-cart" style="font-size: 1.2rem;"></i>
                     <span th:if="${cartItemCount > 0}"

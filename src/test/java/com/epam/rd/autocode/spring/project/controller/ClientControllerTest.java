@@ -215,7 +215,8 @@ class ClientControllerTest extends  AbstractControllerTest{
     @WithMockUser(username = "client@example.com", roles = "CLIENT")
     void deleteAccount_ShouldRedirectToProfileWithErrorMessage_WhenClientHasActiveOrders() throws Exception {
         String email = "client@example.com";
-        String errorMsg = "Cannot delete account with active orders";
+        Locale locale = new Locale(Locale.getDefault().getLanguage());
+        String errorMsg =  messageSource.getMessage("message.profile.delete.fail", null, locale);
 
         doThrow(new IllegalStateException(errorMsg))
                 .when(clientService).deleteClientByEmail(email);
@@ -238,11 +239,12 @@ class ClientControllerTest extends  AbstractControllerTest{
         Principal principal = () -> "user@test.com";
         HttpServletRequest request = mock(HttpServletRequest.class);
         RedirectAttributes redirectAttributes = mock(RedirectAttributes.class);
+        Locale locale = new Locale(Locale.getDefault().getLanguage());
 
         when(request.getSession(false)).thenReturn(null);
         doNothing().when(clientService).deleteClientByEmail(anyString());
 
-        String view = controller.deleteAccount(principal, redirectAttributes, request);
+        String view = controller.deleteAccount(principal, locale, redirectAttributes, request);
 
         assertEquals("redirect:/?deleted=true", view);
         verify(request).getSession(false);

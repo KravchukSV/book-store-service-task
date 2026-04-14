@@ -7,7 +7,6 @@ import com.epam.rd.autocode.spring.project.service.EmployeeService;
 import com.epam.rd.autocode.spring.project.service.OrderService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.MessageSource;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -24,7 +23,6 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.security.Principal;
 import java.util.Locale;
 
-@Slf4j
 @Controller
 @RequestMapping("/employees")
 @RequiredArgsConstructor
@@ -38,7 +36,7 @@ public class EmployeeController {
     @GetMapping("/profile")
     public ModelAndView showProfile(Principal principal,
                                     @RequestParam(required = false) OrderStatus status,
-                                    @PageableDefault(page = 0, size = 10, sort = "orderDate", direction = Sort.Direction.DESC) Pageable pageable) {
+                                    @PageableDefault(page = 0, size = 10, sort = "status", direction = Sort.Direction.DESC) Pageable pageable) {
         String email = principal.getName();
 
         Page<OrderDTO> orderPage = orderService.getOrdersByEmployee(email, pageable, status);
@@ -52,8 +50,10 @@ public class EmployeeController {
                 .toLowerCase();
         mav.addObject("sort", sortString);
         mav.addObject("user", employee);
-        mav.addObject("orderPage", orderPage);
         mav.addObject("currentStatus", status);
+        mav.addObject("orderPage", orderPage);
+        mav.addObject("currentPage", orderPage.getNumber());
+        mav.addObject("totalPages", orderPage.getTotalPages());
 
         return mav;
     }
@@ -74,7 +74,6 @@ public class EmployeeController {
                                 Locale locale,
                                 RedirectAttributes redirectAttributes) {
         if (bindingResult.hasErrors()) {
-            log.warn("Employee profile update failed for: {}", employeeDTO.getEmail());
             return new ModelAndView("profile-edit");
         }
 
