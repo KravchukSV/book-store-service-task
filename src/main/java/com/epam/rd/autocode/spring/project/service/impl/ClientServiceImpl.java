@@ -4,18 +4,22 @@ import com.epam.rd.autocode.spring.project.dto.ClientDTO;
 import com.epam.rd.autocode.spring.project.exception.AlreadyExistException;
 import com.epam.rd.autocode.spring.project.exception.NotFoundException;
 import com.epam.rd.autocode.spring.project.model.Client;
+import com.epam.rd.autocode.spring.project.model.Order;
+import com.epam.rd.autocode.spring.project.model.enums.OrderStatus;
+import com.epam.rd.autocode.spring.project.model.enums.State;
 import com.epam.rd.autocode.spring.project.repo.ClientRepository;
+import com.epam.rd.autocode.spring.project.repo.OrderRepository;
 import com.epam.rd.autocode.spring.project.service.ClientService;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.modelmapper.ModelMapper;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Optional;
 
 @Slf4j
 @Service
@@ -23,21 +27,55 @@ import java.util.Optional;
 public class ClientServiceImpl implements ClientService {
 
     private final ClientRepository clientRepository;
+    private final OrderRepository orderRepository;
     private final ModelMapper modelMapper;
     private final PasswordEncoder passwordEncoder;
 
     @Override
-    public List<ClientDTO> getAllClients(Pageable pageable) {
-        log.debug("Fetching clients with pagination: page={}, size={}", pageable.getPageNumber(), pageable.getPageSize());
+    public Page<ClientDTO> getAllClients(Pageable pageable, State state) {
+        log.debug("Fetching clients with pagination: page={}, size={}, state={}",
+                pageable.getPageNumber(), pageable.getPageSize(), state);
 
-        List<ClientDTO> dtoList = clientRepository.findAll(pageable)
-                .stream().map(client -> modelMapper.map(client, ClientDTO.class))
-                .toList();
+        Page<Client> clients;
 
-        dtoList.forEach(dto -> dto.setPassword(null));
+        if (state != null) {
+            clients = clientRepository.findAllByState(pageable, state);
+        } else {
+            clients = clientRepository.findAll(pageable);
+        }
 
-        log.info("Successfully retrieved {} clients", dtoList.size());
+        Page<ClientDTO> dtoList = clients.map(client -> {
+            ClientDTO dto = modelMapper.map(client, ClientDTO.class);
+            dto.setPassword(null);
+            return dto;
+        });
+
+        log.info("Successfully retrieved {} clients for state: {}", dtoList.getTotalElements(), state);
         return dtoList;
+    }
+
+    @Override
+    @Transactional
+    public void toggleClientStatusByEmail(String email) {
+        Client client = clientRepository.findByEmail(email)
+                .orElseThrow(NotFoundException::new);
+
+        if (client.getState() == State.ACTIVE) {
+            boolean hasActiveOrders = orderRepository.existsByClientEmailAndStatusIn(
+                    email,
+                    List.of(OrderStatus.NEW, OrderStatus.IN_PROGRESS)
+            );
+
+            if (hasActiveOrders) {
+                throw new IllegalStateException("Cannot block client with active orders!");
+            }
+
+            client.setState(State.BLOCKED);
+            log.info("Client {} blocked", email);
+        } else {
+            client.setState(State.ACTIVE);
+            log.info("Client {} unblocked", email);
+        }
     }
 
     @Override
@@ -91,13 +129,18 @@ public class ClientServiceImpl implements ClientService {
     @Override
     @Transactional
     public void deleteClientByEmail(String email) {
-        log.info("Attempting to delete client: {}", email);
+        Client client = clientRepository.findByEmail(email)
+                .orElseThrow(NotFoundException::new);
 
-        Optional<Client> clientOptional = clientRepository.findByEmail(email);
-        Client client = clientOptional.orElseThrow(() -> {
-            log.warn("Deletion failed: Client {} not found", email);
-            return new NotFoundException();
-        });
+        if (orderRepository.existsByClientEmailAndStatusIn(email, List.of(OrderStatus.NEW, OrderStatus.IN_PROGRESS))) {
+            throw new IllegalStateException("Cannot delete account with active orders.");
+        }
+
+        List<Order> orders = orderRepository.findAllByClientEmail(email);
+        for (Order order : orders) {
+            order.setClient(null);
+        }
+        orderRepository.saveAll(orders);
 
         clientRepository.delete(client);
         log.info("Client {} successfully deleted", email);

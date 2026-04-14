@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<div th:fragment="sort-clients(baseUrl)" class="d-flex flex-wrap justify-content-between align-items-end mb-4 gap-3">
+
+    <div class="d-flex gap-2 mb-4">
+        <a th:href="@{${baseUrl}}"
+           class="btn btn-sm rounded-pill px-4 shadow-sm"
+           th:classappend="${currentState == null} ? 'custom-orange-btn text-white' : 'btn-light text-muted'"
+           th:text="#{user.all}">
+            All Users
+        </a>
+
+        <a th:href="@{${baseUrl}(state='ACTIVE')}"
+           class="btn btn-sm rounded-pill px-4 shadow-sm"
+           th:classappend="${currentState?.name() == 'ACTIVE'} ? 'custom-orange-btn text-white' : 'btn-light text-muted'"
+           th:text="#{user.active}">
+            Active
+        </a>
+
+        <a th:href="@{${baseUrl}(state='BLOCKED')}"
+           class="btn btn-sm rounded-pill px-4 shadow-sm"
+           th:classappend="${currentState?.name() == 'BLOCKED'} ? 'custom-orange-btn text-white' : 'btn-light text-muted'"
+           th:text="#{user.blocked}">
+            Blocked
+        </a>
+    </div>
+
+    <div style="min-width: 220px;">
+        <form th:action="@{${baseUrl}}" method="get" class="m-0">
+            <input type="hidden" name="state" th:value="${currentState}">
+
+            <label class="form-label fw-bold small text-uppercase text-muted mb-1" th:text="#{sort.label}">Sort By</label>
+            <select name="sort" class="form-select form-select-sm shadow-sm border-0 bg-white" onchange="this.form.submit()">
+                <option value="name,asc"
+                        th:selected="${sort == 'name,asc'}"
+                        th:text="#{sort.name.asc}">Name (A-Z)</option>
+
+                <option value="name,desc"
+                        th:selected="${sort == 'name,desc'}"
+                        th:text="#{sort.name.desc}">Name (Z-A)</option>
+
+                <option value="balance,desc"
+                        th:selected="${sort == 'balance,desc'}"
+                        th:text="#{sort.balance.desc}">Balance (High-Low)</option>
+
+                <option value="balance,asc"
+                        th:selected="${sort == 'balance,asc'}"
+                        th:text="#{sort.balance.asc}">Balance (Low-High)</option>
+            </select>
+        </form>
+    </div>
+</div>
+</html>

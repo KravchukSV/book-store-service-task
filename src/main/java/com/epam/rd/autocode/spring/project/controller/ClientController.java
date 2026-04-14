@@ -3,8 +3,11 @@ package com.epam.rd.autocode.spring.project.controller;
 import com.epam.rd.autocode.spring.project.dto.ClientDTO;
 import com.epam.rd.autocode.spring.project.dto.OrderDTO;
 import com.epam.rd.autocode.spring.project.model.enums.OrderStatus;
+import com.epam.rd.autocode.spring.project.model.enums.State;
 import com.epam.rd.autocode.spring.project.service.ClientService;
 import com.epam.rd.autocode.spring.project.service.OrderService;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -15,6 +18,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
@@ -33,6 +37,41 @@ public class ClientController {
     private final OrderService orderService;
     private final ClientService clientService;
     private final MessageSource messageSource;
+
+    @GetMapping
+    @PreAuthorize("hasRole('EMPLOYEE')")
+    public ModelAndView getAllClients(
+            @PageableDefault(size = 10, sort = "name") Pageable pageable,
+            @RequestParam(required = false) State state) {
+
+        ModelAndView mav = new ModelAndView("clients");
+
+        Page<ClientDTO> clientsPage = clientService.getAllClients(pageable, state);
+
+        mav.addObject("clientsPage", clientsPage);
+        mav.addObject("currentState", state);
+        mav.addObject("sort", pageable.getSort().toString().toLowerCase().replace(": ", ","));
+
+        return mav;
+    }
+
+    @PostMapping("/toggle-status/{email}")
+    @PreAuthorize("hasRole('EMPLOYEE')")
+    public ModelAndView toggleStatus(@PathVariable String email,
+                                     RedirectAttributes redirectAttributes,
+                                     Locale locale) {
+        String message;
+        try {
+            message = messageSource.getMessage("message.status_update", null, locale);
+            clientService.toggleClientStatusByEmail(email);
+            redirectAttributes.addFlashAttribute("successMessage", message);
+        } catch (IllegalStateException e) {
+            message = messageSource.getMessage("message.blocked.fail", null, locale);
+            redirectAttributes.addFlashAttribute("errorMessage", message);
+        }
+
+        return new ModelAndView("redirect:/clients");
+    }
 
     @PreAuthorize("hasRole('CLIENT')")
     @GetMapping("/profile")
@@ -100,5 +139,25 @@ public class ClientController {
         }
         clientService.addClient(dto);
         return new ModelAndView("redirect:/");
+    }
+
+    @PostMapping("/delete")
+    @PreAuthorize("hasRole('CLIENT')")
+    public String deleteAccount(Principal principal, RedirectAttributes redirectAttributes, HttpServletRequest request) {
+        try {
+            clientService.deleteClientByEmail(principal.getName());
+
+            HttpSession session = request.getSession(false);
+            System.out.println("Test: " + session);
+            if (session != null) {
+                session.invalidate();
+            }
+            SecurityContextHolder.clearContext();
+
+            return "redirect:/?deleted=true";
+        } catch (IllegalStateException e) {
+            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+            return "redirect:/clients/profile";
+        }
     }
 }

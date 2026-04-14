@@ -18,9 +18,9 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.ModelAndView;
 
-@Slf4j
 @Controller
 @RequestMapping("/books")
 @RequiredArgsConstructor
@@ -76,13 +76,15 @@ public class BookController {
     @PostMapping("/add")
     public ModelAndView addBook(@Valid @ModelAttribute("book") BookDTO bookDTO,
                                 BindingResult bindingResult,
+                                @RequestParam("imageFile") MultipartFile imageFile,
                                 Authentication authentication) {
         if (bindingResult.hasErrors()) {
             ModelAndView mav = new ModelAndView("book-form");
             mav.addObject("user", employeeService.getEmployeeByEmail(authentication.getName()));
             return mav;
         }
-        bookService.addBook(bookDTO);
+
+        bookService.addBook(bookDTO, imageFile);
         return new ModelAndView("redirect:/books");
     }
 
@@ -100,6 +102,7 @@ public class BookController {
     public ModelAndView updateBook(@PathVariable String name,
                                    @Valid @ModelAttribute("book") BookDTO bookDTO,
                                    BindingResult bindingResult,
+                                   @RequestParam("imageFile") MultipartFile imageFile,
                                    Authentication authentication) {
         if (bindingResult.hasErrors()) {
             ModelAndView mav = new ModelAndView("book-form");
@@ -107,7 +110,8 @@ public class BookController {
             return mav;
         }
 
-        bookService.updateBookByName(name, bookDTO);
+        bookService.updateBookByName(name, bookDTO, imageFile);
+
         return new ModelAndView("redirect:/books/details/" + name);
     }
 

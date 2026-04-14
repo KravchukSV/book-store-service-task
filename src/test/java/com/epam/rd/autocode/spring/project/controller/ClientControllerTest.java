@@ -5,21 +5,31 @@ import com.epam.rd.autocode.spring.project.dto.ClientDTO;
 import com.epam.rd.autocode.spring.project.dto.OrderDTO;
 import com.epam.rd.autocode.spring.project.model.enums.OrderStatus;
 
+import com.epam.rd.autocode.spring.project.model.enums.State;
 import com.epam.rd.autocode.spring.project.service.ClientService;
 import com.epam.rd.autocode.spring.project.service.OrderService;
+import com.epam.rd.autocode.spring.project.service.impl.OrderServiceImpl;
+import jakarta.servlet.http.HttpServletRequest;
+import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.MessageSource;
 import org.springframework.context.annotation.Import;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.security.Principal;
 import java.util.List;
+import java.util.Locale;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
@@ -130,4 +140,113 @@ class ClientControllerTest extends  AbstractControllerTest{
     void profileMethods_AsClient_ShouldReturnForbidden() throws Exception {
         mockMvc.perform(get("/clients/profile")).andExpect(status().isForbidden());
     }
+
+    @Test
+    @WithMockUser(roles = "EMPLOYEE")
+    void getAllClients_ShouldReturnClientsView() throws Exception {
+        ClientDTO client = new ClientDTO();
+        client.setEmail("test@mail.com");
+        client.setState(State.ACTIVE);
+        List<ClientDTO> clients = List.of(client);
+        Page<ClientDTO> clientsPage = new PageImpl<>(clients);
+
+        when(clientService.getAllClients(any(Pageable.class), any())).thenReturn(clientsPage);
+
+        mockMvc.perform(get("/clients")
+                        .param("page", "0")
+                        .param("size", "10"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("clients"))
+                .andExpect(model().attributeExists("clientsPage"))
+                .andExpect(model().attribute("currentState", Matchers.nullValue()))
+                .andExpect(model().attributeExists("sort"));
+
+        verify(clientService).getAllClients(any(Pageable.class), any());
+    }
+
+    @Test
+    @WithMockUser(roles = "EMPLOYEE")
+    void toggleStatus_ShouldRedirectWithSuccessMessage() throws Exception {
+        Locale locale = new Locale(Locale.getDefault().getLanguage());
+        String email = "test@client.com";
+        String message = messageSource.getMessage("message.status_update", null, locale);
+        doNothing().when(clientService).toggleClientStatusByEmail(email);
+
+        mockMvc.perform(post("/clients/toggle-status/{email}", email)
+                        .with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/clients"))
+                .andExpect(flash().attribute("successMessage", message));
+
+        verify(clientService).toggleClientStatusByEmail(email);
+    }
+
+    @Test
+    @WithMockUser(roles = "EMPLOYEE")
+    void toggleStatus_ShouldRedirectWithErrorMessage_WhenClientHasPendingOrders() throws Exception {
+        Locale locale = new Locale(Locale.getDefault().getLanguage());
+        String email = "busy@client.com";
+        String message = messageSource.getMessage("message.blocked.fail", null, locale);
+        doThrow(new IllegalStateException("Pending orders"))
+                .when(clientService).toggleClientStatusByEmail(email);
+
+        mockMvc.perform(post("/clients/toggle-status/{email}", email)
+                        .with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/clients"))
+                .andExpect(flash().attribute("errorMessage", message));
+    }
+
+    @Test
+    @WithMockUser(username = "client@example.com", roles = "CLIENT")
+    void deleteAccount_ShouldInvalidateSessionAndRedirect_WhenSuccess() throws Exception {
+        String email = "client@example.com";
+        doNothing().when(clientService).deleteClientByEmail(email);
+
+        mockMvc.perform(post("/clients/delete")
+                        .with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/?deleted=true"));
+
+        verify(clientService).deleteClientByEmail(email);
+    }
+
+    @Test
+    @WithMockUser(username = "client@example.com", roles = "CLIENT")
+    void deleteAccount_ShouldRedirectToProfileWithErrorMessage_WhenClientHasActiveOrders() throws Exception {
+        String email = "client@example.com";
+        String errorMsg = "Cannot delete account with active orders";
+
+        doThrow(new IllegalStateException(errorMsg))
+                .when(clientService).deleteClientByEmail(email);
+
+        mockMvc.perform(post("/clients/delete")
+                        .with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/clients/profile"))
+                .andExpect(flash().attribute("errorMessage", errorMsg));
+    }
+
+    @Test
+    void deleteAccount_ShouldCoverFalseBranch_WhenSessionIsNull() {
+        OrderService orderService = mock(OrderServiceImpl.class);
+        ClientService clientService = mock(ClientService.class);
+        MessageSource messageSource = mock(MessageSource.class);
+
+        ClientController controller = new ClientController(orderService, clientService, messageSource);
+
+        Principal principal = () -> "user@test.com";
+        HttpServletRequest request = mock(HttpServletRequest.class);
+        RedirectAttributes redirectAttributes = mock(RedirectAttributes.class);
+
+        when(request.getSession(false)).thenReturn(null);
+        doNothing().when(clientService).deleteClientByEmail(anyString());
+
+        String view = controller.deleteAccount(principal, redirectAttributes, request);
+
+        assertEquals("redirect:/?deleted=true", view);
+        verify(request).getSession(false);
+    }
+
+
 }

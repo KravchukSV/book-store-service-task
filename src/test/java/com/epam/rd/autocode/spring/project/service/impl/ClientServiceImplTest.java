@@ -4,7 +4,10 @@ import com.epam.rd.autocode.spring.project.dto.ClientDTO;
 import com.epam.rd.autocode.spring.project.exception.AlreadyExistException;
 import com.epam.rd.autocode.spring.project.exception.NotFoundException;
 import com.epam.rd.autocode.spring.project.model.Client;
+import com.epam.rd.autocode.spring.project.model.Order;
+import com.epam.rd.autocode.spring.project.model.enums.State;
 import com.epam.rd.autocode.spring.project.repo.ClientRepository;
+import com.epam.rd.autocode.spring.project.repo.OrderRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -35,6 +38,8 @@ class ClientServiceImplTest {
     private ModelMapper modelMapper;
     @Mock
     private PasswordEncoder passwordEncoder;
+    @Mock
+    private OrderRepository orderRepository;
 
     @InjectMocks
     private ClientServiceImpl clientService;
@@ -58,15 +63,40 @@ class ClientServiceImplTest {
     //test getAllClients
     @Test
     void getAllClients() {
-        Page<Client> page = new PageImpl<>(List.of(client));
-        when(clientRepository.findAll(any(Pageable.class))).thenReturn(page);
-        when(modelMapper.map(any(), eq(ClientDTO.class))).thenReturn(clientDTO);
+        Pageable pageable = PageRequest.of(0, 10);
+        State state = State.ACTIVE;
+        Page<Client> clientPage = new PageImpl<>(List.of(client));
 
-        List<ClientDTO> result = clientService.getAllClients(PageRequest.of(0, 10));
+        when(clientRepository.findAllByState(any(Pageable.class), eq(state))).thenReturn(clientPage);
+        when(modelMapper.map(client, ClientDTO.class)).thenReturn(clientDTO);
+
+        Page<ClientDTO> result = clientService.getAllClients(pageable, state);
 
         assertThat(result).hasSize(1);
-        assertThat(result.get(0).getPassword()).isNull();
+        assertThat(result.getContent().get(0).getEmail()).isEqualTo(clientDTO.getEmail());
+        assertThat(result.getContent().get(0).getPassword()).isNull();
+
+        verify(clientRepository).findAllByState(pageable, state);
      }
+
+    @Test
+    void getAllClientsShouldReturnAllClientsWhenStateIsNull() {
+        // Arrange
+        Pageable pageable = PageRequest.of(0, 10);
+        State state = null;
+        Page<Client> clientPage = new PageImpl<>(List.of(client));
+
+        when(clientRepository.findAll(any(Pageable.class))).thenReturn(clientPage);
+        when(modelMapper.map(client, ClientDTO.class)).thenReturn(clientDTO);
+
+        Page<ClientDTO> result = clientService.getAllClients(pageable, state);
+
+        assertThat(result).hasSize(1);
+        assertThat(result.getContent().get(0).getEmail()).isEqualTo(clientDTO.getEmail());
+
+        verify(clientRepository).findAll(pageable);
+        verify(clientRepository, never()).findAllByState(any(), any());
+    }
 
     //test getClientByEmail
     @Test
@@ -187,6 +217,52 @@ class ClientServiceImplTest {
         verify(clientRepository, never()).delete(any());
     }
 
+    @Test
+    void deleteClientByEmailShouldThrowExceptionWhenClientHasActiveOrders() {
+        String email = "busy_user@test.com";
+        Client client = new Client();
+        client.setEmail(email);
+
+        when(clientRepository.findByEmail(email)).thenReturn(Optional.of(client));
+
+        when(orderRepository.existsByClientEmailAndStatusIn(eq(email), anyList()))
+                .thenReturn(true);
+
+        assertThatThrownBy(() -> clientService.deleteClientByEmail(email))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("Cannot delete account with active orders.");
+
+        verify(clientRepository, never()).delete(any());
+        verify(orderRepository, never()).findAllByClientEmail(anyString());
+    }
+
+    @Test
+    void deleteClientByEmail_ShouldSetClientNullInOrdersAndDeleted_WhenOrdersExist() {
+        String email = "user@test.com";
+        when(clientRepository.findByEmail(email)).thenReturn(Optional.of(client));
+
+        when(orderRepository.existsByClientEmailAndStatusIn(eq(email), anyList())).thenReturn(false);
+
+        Order order1 = new Order();
+        order1.setId(101L);
+        order1.setClient(client);
+
+        Order order2 = new Order();
+        order2.setId(102L);
+        order2.setClient(client);
+
+        List<Order> orders = List.of(order1, order2);
+        when(orderRepository.findAllByClientEmail(email)).thenReturn(orders);
+
+        clientService.deleteClientByEmail(email);
+
+        assertThat(order1.getClient()).isNull();
+        assertThat(order2.getClient()).isNull();
+
+        verify(orderRepository).saveAll(orders);
+        verify(clientRepository).delete(client);
+    }
+
     //test addClient
     @Test
     void addClientSuccess() {
@@ -213,5 +289,52 @@ class ClientServiceImplTest {
 
         verify(passwordEncoder, never()).encode(anyString());
         verify(clientRepository, never()).save(any());
+    }
+
+    // test toggleClientStatusByEmail
+    @Test
+    void toggleClientStatusByEmailShouldBlockActiveClientWhenNoActiveOrders() {
+        // Arrange
+        client.setState(State.ACTIVE);
+        when(clientRepository.findByEmail(email)).thenReturn(Optional.of(client));
+        when(orderRepository.existsByClientEmailAndStatusIn(eq(email), anyList())).thenReturn(false);
+
+        clientService.toggleClientStatusByEmail(email);
+
+        assertThat(client.getState()).isEqualTo(State.BLOCKED);
+        verify(clientRepository).findByEmail(email);
+        verify(orderRepository).existsByClientEmailAndStatusIn(eq(email), anyList());
+    }
+
+    @Test
+    void toggleClientStatusByEmailShouldThrowExceptionWhenClientHasActiveOrders() {
+        client.setState(State.ACTIVE);
+        when(clientRepository.findByEmail(email)).thenReturn(Optional.of(client));
+        when(orderRepository.existsByClientEmailAndStatusIn(eq(email), anyList())).thenReturn(true);
+
+        assertThatThrownBy(() -> clientService.toggleClientStatusByEmail(email))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("Cannot block client with active orders!");
+
+        assertThat(client.getState()).isEqualTo(State.ACTIVE); // Стан не змінився
+    }
+
+    @Test
+    void toggleClientStatusByEmailShouldUnblockBlockedClient() {
+        client.setState(State.BLOCKED);
+        when(clientRepository.findByEmail(email)).thenReturn(Optional.of(client));
+
+        clientService.toggleClientStatusByEmail(email);
+
+        assertThat(client.getState()).isEqualTo(State.ACTIVE);
+        verify(orderRepository, never()).existsByClientEmailAndStatusIn(anyString(), anyList());
+    }
+
+    @Test
+    void toggleClientStatusByEmailNotFound() {
+        when(clientRepository.findByEmail(email)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> clientService.toggleClientStatusByEmail(email))
+                .isInstanceOf(NotFoundException.class);
     }
 }

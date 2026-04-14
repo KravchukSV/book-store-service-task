@@ -48,7 +48,6 @@ class OrderControllerTest extends AbstractControllerTest {
     void getAllOrders_ShouldReturnEmployeeOrdersView() throws Exception {
         var orderPage = new PageImpl<>(List.of(new OrderDTO()));
 
-        // Оновлено: тепер очікуємо виклик з двома аргументами (pageable та null status)
         when(orderService.getAllOrders(any(Pageable.class), isNull())).thenReturn(orderPage);
         when(employeeService.getEmployeeByEmail("worker@test.com")).thenReturn(new EmployeeDTO());
 
@@ -66,7 +65,6 @@ class OrderControllerTest extends AbstractControllerTest {
         OrderStatus targetStatus = OrderStatus.COMPLETED;
         var orderPage = new PageImpl<>(List.of(new OrderDTO()));
 
-        // Оновлено: сервіс викликається з конкретним статусом
         when(orderService.getAllOrders(any(Pageable.class), eq(targetStatus))).thenReturn(orderPage);
         when(employeeService.getEmployeeByEmail("worker@test.com")).thenReturn(new EmployeeDTO());
 
@@ -81,7 +79,7 @@ class OrderControllerTest extends AbstractControllerTest {
     }
 
     @Test
-    @WithMockUser(username = "employee@test.com", roles = "EMPLOYEE")
+    @WithMockUser(username = "client@test.com", roles = "CLIENT")
     void checkout_ShouldRedirectToProfile() throws Exception {
         when(messageSource.getMessage(eq("message.order.success"), any(), any()))
                 .thenReturn("Order success");

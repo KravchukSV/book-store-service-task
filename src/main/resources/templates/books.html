@@ -38,7 +38,7 @@
                                 </div>
 
                                 <div class="image-container text-center">
-                                    <img th:src="@{/images/default-book.png}"
+                                    <img th:src="${book.imageUrl != null ? book.imageUrl : '/images/default-book.png'}"
                                          class="img-fluid" style="height: 180px; object-fit: contain;" alt="Book Cover">
                                 </div>
 

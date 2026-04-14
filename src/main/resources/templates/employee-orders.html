@@ -53,7 +53,7 @@
                         </div>
 
                         <div style="flex: 1;" class="text-end">
-                            <form th:if="${order.employeeEmail == null}"
+                            <form th:if="${order.status?.name() == 'NEW'}"
                                   th:action="@{/employees/orders/confirm/{id}(id=${order.id})}"
                                   method="post" class="m-0">
                                 <button type="submit" class="btn custom-orange-btn" style="max-width: 120px;" th:text="#{order.accept}">
@@ -61,11 +61,11 @@
                                 </button>
                             </form>
 
-                            <div th:if="${order.employeeEmail != null}" class="small text-muted text-truncate">
+                            <div th:if="${order.status?.name() != 'NEW'}" class="small text-muted text-truncate">
                          <span class="badge rounded-pill px-3 py-2 mb-1 text-white fw-normal"
-                               th:classappend="${order.status.name() == 'COMPLETED'} ? 'bg-success' :
-                              (${order.status.name() == 'CANCELLED'} ? 'bg-secondary' : 'bg-orange')"
-                               th:text="${order.status}">
+                               th:classappend="${order.status?.name() == 'COMPLETED'} ? 'bg-success' :
+                              (${order.status?.name() == 'CANCELLED'} ? 'bg-secondary' : 'bg-orange')"
+                               th:text="${order?.status}">
                             NEW
                         </span>
                                 <div th:text="${order.employeeEmail}" style="font-size: 0.7rem;"></div>

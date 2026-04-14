@@ -54,4 +54,7 @@ public class Book {
     @Column(name =  "language")
     @Enumerated(EnumType.STRING)
     private Language language;
+
+    @Column(name = "image")
+    private String imageUrl;
 }

@@ -9,17 +9,17 @@ VALUES ('1990-05-15', 'john.doe@email.com', 'John Doe', '$2a$10$3BK02mLyhHpPNG.7
        ('1987-12-04', 'lisa.taylor@email.com', 'Lisa Taylor', '$2a$10$3BK02mLyhHpPNG.7/Jopd.LKBd2VCOttNXZB0dGQatM1oY9pAcnrO', '555-789-0123'),
        ('1992-08-22', 'david.wright@email.com', 'David Wright', '$2a$10$3BK02mLyhHpPNG.7/Jopd.LKBd2VCOttNXZB0dGQatM1oY9pAcnrO', '555-456-7890'),
        ('1980-04-10', 'emily.harris@email.com', 'Emily Harris', '$2a$10$3BK02mLyhHpPNG.7/Jopd.LKBd2VCOttNXZB0dGQatM1oY9pAcnrO', '555-098-7654');
-INSERT INTO CLIENTS (BALANCE, EMAIL, NAME, PASSWORD)
-VALUES (1000.00, 'client1@example.com', 'Medelyn Wright', '$2a$10$3BK02mLyhHpPNG.7/Jopd.LKBd2VCOttNXZB0dGQatM1oY9pAcnrO'),
-       (1500.50, 'client2@example.com', 'Landon Phillips', '$2a$10$3BK02mLyhHpPNG.7/Jopd.LKBd2VCOttNXZB0dGQatM1oY9pAcnrO'),
-       (800.75, 'client3@example.com', 'Harmony Mason', '$2a$10$3BK02mLyhHpPNG.7/Jopd.LKBd2VCOttNXZB0dGQatM1oY9pAcnrO'),
-       (1200.25, 'client4@example.com', 'Archer Harper', '$2a$10$3BK02mLyhHpPNG.7/Jopd.LKBd2VCOttNXZB0dGQatM1oY9pAcnrO'),
-       (900.80, 'client5@example.com', 'Kira Jacobs', '$2a$10$3BK02mLyhHpPNG.7/Jopd.LKBd2VCOttNXZB0dGQatM1oY9pAcnrO'),
-       (1100.60, 'client6@example.com', 'Maximus Kelly', '$2a$10$3BK02mLyhHpPNG.7/Jopd.LKBd2VCOttNXZB0dGQatM1oY9pAcnrO'),
-       (1300.45, 'client7@example.com', 'Sierra Mitchell', '$2a$10$3BK02mLyhHpPNG.7/Jopd.LKBd2VCOttNXZB0dGQatM1oY9pAcnrO'),
-       (950.30, 'client8@example.com', 'Quinton Saunders', '$2a$10$3BK02mLyhHpPNG.7/Jopd.LKBd2VCOttNXZB0dGQatM1oY9pAcnrO'),
-       (1050.90, 'client9@example.com', 'Amina Clarke', '$2a$10$3BK02mLyhHpPNG.7/Jopd.LKBd2VCOttNXZB0dGQatM1oY9pAcnrO'),
-       (880.20, 'client10@example.com', 'Bryson Chavez', '$2a$10$3BK02mLyhHpPNG.7/Jopd.LKBd2VCOttNXZB0dGQatM1oY9pAcnrO');
+INSERT INTO CLIENTS (BALANCE, EMAIL, NAME, PASSWORD, STATE)
+VALUES (1000.00, 'client1@example.com', 'Medelyn Wright', '$2a$10$3BK02mLyhHpPNG.7/Jopd.LKBd2VCOttNXZB0dGQatM1oY9pAcnrO', 'ACTIVE'),
+       (1500.50, 'client2@example.com', 'Landon Phillips', '$2a$10$3BK02mLyhHpPNG.7/Jopd.LKBd2VCOttNXZB0dGQatM1oY9pAcnrO', 'BLOCKED'),
+       (800.75, 'client3@example.com', 'Harmony Mason', '$2a$10$3BK02mLyhHpPNG.7/Jopd.LKBd2VCOttNXZB0dGQatM1oY9pAcnrO', 'ACTIVE'),
+       (1200.25, 'client4@example.com', 'Archer Harper', '$2a$10$3BK02mLyhHpPNG.7/Jopd.LKBd2VCOttNXZB0dGQatM1oY9pAcnrO', 'ACTIVE'),
+       (900.80, 'client5@example.com', 'Kira Jacobs', '$2a$10$3BK02mLyhHpPNG.7/Jopd.LKBd2VCOttNXZB0dGQatM1oY9pAcnrO', 'ACTIVE'),
+       (1100.60, 'client6@example.com', 'Maximus Kelly', '$2a$10$3BK02mLyhHpPNG.7/Jopd.LKBd2VCOttNXZB0dGQatM1oY9pAcnrO', 'ACTIVE'),
+       (1300.45, 'client7@example.com', 'Sierra Mitchell', '$2a$10$3BK02mLyhHpPNG.7/Jopd.LKBd2VCOttNXZB0dGQatM1oY9pAcnrO', 'ACTIVE'),
+       (950.30, 'client8@example.com', 'Quinton Saunders', '$2a$10$3BK02mLyhHpPNG.7/Jopd.LKBd2VCOttNXZB0dGQatM1oY9pAcnrO', 'ACTIVE'),
+       (1050.90, 'client9@example.com', 'Amina Clarke', '$2a$10$3BK02mLyhHpPNG.7/Jopd.LKBd2VCOttNXZB0dGQatM1oY9pAcnrO', 'BLOCKED'),
+       (880.20, 'client10@example.com', 'Bryson Chavez', '$2a$10$3BK02mLyhHpPNG.7/Jopd.LKBd2VCOttNXZB0dGQatM1oY9pAcnrO', 'BLOCKED');
 
 INSERT INTO BOOKS (name, genre, age_group, price, publication_year, author, number_of_pages, characteristics,description, language)
 VALUES ('The Hidden Treasure', 'Adventure', 'ADULT', 24.99, '2018-05-15', 'Emily White', 400, 'Mysterious journey','An enthralling adventure of discovery', 'ENGLISH'),

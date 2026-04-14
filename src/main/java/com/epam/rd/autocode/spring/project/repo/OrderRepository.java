@@ -21,4 +21,7 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
     Page<Order> findByStatusAndClientEmail(OrderStatus status, Pageable pageable,  String clientEmail);
 
     Page<Order> findByStatusAndEmployeeEmail(OrderStatus status, Pageable pageable,  String employeeEmail);
+
+    boolean existsByClientEmailAndStatusIn(String email, List<OrderStatus> statuses);
+     List<Order> findAllByClientEmail(String email);
 }

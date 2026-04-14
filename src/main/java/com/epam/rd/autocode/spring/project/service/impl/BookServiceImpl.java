@@ -16,6 +16,9 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
+import java.io.IOException;
+import java.nio.file.*;
 
 import java.util.List;
 
@@ -58,28 +61,30 @@ public class BookServiceImpl implements BookService {
 
     @Override
     @Transactional
-    public BookDTO updateBookByName(String name, BookDTO bookDTO) {
+    public BookDTO updateBookByName(String name, BookDTO bookDTO, MultipartFile imageFile) { // Додано параметр
         log.info("Attempting to update book: '{}'", name);
+
+        Book existingBook = bookRepository.findByName(name)
+                .orElseThrow(NotFoundException::new);
 
         if (!name.equals(bookDTO.getName())) {
             if (bookRepository.findByName(bookDTO.getName()).isPresent()) {
-                log.warn("Update failed: Book with name '{}' already exists", bookDTO.getName());
                 throw new AlreadyExistException();
             }
         }
 
-        return bookRepository.findByName(name)
-                .map(existingBook -> {
-                    Book updateBook = modelMapper.map(bookDTO, Book.class);
-                    updateBook.setId(existingBook.getId());
-                    Book saved = bookRepository.save(updateBook);
-                    log.info("Book '{}' updated successfully", name);
-                    return modelMapper.map(saved, BookDTO.class);
-                })
-                .orElseThrow(() -> {
-                    log.error("Update failed: Book '{}' not found", name);
-                    return new NotFoundException();
-                });
+        Book updateBook = modelMapper.map(bookDTO, Book.class);
+        updateBook.setId(existingBook.getId());
+
+        // Якщо прийшло нове фото — зберігаємо його, інакше залишаємо старе
+        if (imageFile != null && !imageFile.isEmpty()) {
+            updateBook.setImageUrl(saveImage(imageFile, bookDTO.getName()));
+        } else {
+            updateBook.setImageUrl(existingBook.getImageUrl());
+        }
+
+        Book saved = bookRepository.save(updateBook);
+        return modelMapper.map(saved, BookDTO.class);
     }
 
     @Override
@@ -97,7 +102,7 @@ public class BookServiceImpl implements BookService {
 
     @Override
     @Transactional
-    public BookDTO addBook(BookDTO bookDTO) {
+    public BookDTO addBook(BookDTO bookDTO, MultipartFile imageFile) {
         log.info("Adding new book: '{}'", bookDTO.getName());
 
         if (bookRepository.findByName(bookDTO.getName()).isPresent()) {
@@ -105,7 +110,13 @@ public class BookServiceImpl implements BookService {
             throw new AlreadyExistException();
         }
 
-        Book savedBook = bookRepository.save(modelMapper.map(bookDTO, Book.class));
+        Book book = modelMapper.map(bookDTO, Book.class);
+
+        if (imageFile != null && !imageFile.isEmpty()) {
+            book.setImageUrl(saveImage(imageFile, bookDTO.getName()));
+        }
+
+        Book savedBook = bookRepository.save(book);
         log.info("Book '{}' added with ID: {}", savedBook.getName(), savedBook.getId());
         return modelMapper.map(savedBook, BookDTO.class);
     }
@@ -113,5 +124,28 @@ public class BookServiceImpl implements BookService {
     @Override
     public List<String> getAllGenres() {
         return bookRepository.findAllGenres();
+    }
+
+
+    private String saveImage(MultipartFile file, String bookName) {
+        try {
+            String uploadDir = "uploads/books";
+            Path copyLocation = Paths.get(uploadDir);
+
+            if (!Files.exists(copyLocation)) {
+                Files.createDirectories(copyLocation);
+            }
+
+            String extension = file.getOriginalFilename().substring(file.getOriginalFilename().lastIndexOf("."));
+            String fileName = bookName.replaceAll("[^a-zA-Z0-9]", "_") + extension;
+
+            Path targetPath = copyLocation.resolve(fileName);
+            Files.copy(file.getInputStream(), targetPath, StandardCopyOption.REPLACE_EXISTING);
+
+            return "/uploads/books/" + fileName;
+        } catch (IOException e) {
+            log.error("Failed to store file", e);
+            throw new RuntimeException("Could not store image. Please try again!");
+        }
     }
 }

@@ -1,5 +1,6 @@
 package com.epam.rd.autocode.spring.project.dto;
 
+import com.epam.rd.autocode.spring.project.model.enums.State;
 import jakarta.validation.constraints.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -31,13 +32,5 @@ public class ClientDTO{
     @DecimalMin(value = "0.0", message = "{validation.user.balance.min}")
     private BigDecimal balance =  BigDecimal.ZERO;
 
-    @Override
-    public String toString() {
-        return "ClientDTO{" +
-                "email='" + email + '\'' +
-                ", password='" + password + '\'' +
-                ", name='" + name + '\'' +
-                ", balance=" + balance +
-                '}';
-    }
+    private State state;
 }

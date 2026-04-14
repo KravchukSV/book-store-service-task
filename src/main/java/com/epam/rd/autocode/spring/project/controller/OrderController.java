@@ -20,7 +20,6 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.security.Principal;
 import java.util.Locale;
 
-@Slf4j
 @Controller
 @RequestMapping("/orders")
 @RequiredArgsConstructor
@@ -53,13 +52,12 @@ public class OrderController {
         return mav;
     }
 
-    @PreAuthorize("hasRole('EMPLOYEE')")
+    @PreAuthorize("hasRole('CLIENT')")
     @PostMapping("/checkout")
     public ModelAndView checkout(Principal principal,
                            Locale locale,
                            RedirectAttributes redirectAttributes) {
 
-        log.info("Processing checkout for user: {}", principal.getName());
 
         orderService.processCheckout(principal.getName());
 
@@ -75,7 +73,6 @@ public class OrderController {
                          Principal principal,
                          Locale locale,
                          RedirectAttributes redirectAttributes) {
-        log.info("Processing cancel for user: {}", principal.getName());
 
         orderService.cancelOrder(principal.getName(), id);
 
@@ -91,7 +88,6 @@ public class OrderController {
                          Principal principal,
                          Locale locale,
                          RedirectAttributes redirectAttributes) {
-        log.info("Processing perform for user: {}", principal.getName());
 
         orderService.performOrder(principal.getName(), id);
 

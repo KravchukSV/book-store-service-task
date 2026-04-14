@@ -25,12 +25,12 @@ public class SecurityConfig {
                         .requestMatchers("/", "/books", "/books/details/**", "/h2-console/**").permitAll()
                         .requestMatchers("/registration", "/employees/registration", "/clients/registration").permitAll()
 
-                        .requestMatchers("/clients/profile/**").hasRole("CLIENT")
+                        .requestMatchers("/clients/profile/**", "clients/delete").hasRole("CLIENT")
                         .requestMatchers("/cart/**", "/orders/submit").hasRole("CLIENT")
 
                         .requestMatchers("/employees/profile/**").hasRole("EMPLOYEE")
                         .requestMatchers("/books/add", "/books/edit/**", "/books/delete/**").hasRole("EMPLOYEE")
-                        .requestMatchers("/orders/confirm/**", "/clients", "/clients/**").hasRole("EMPLOYEE")
+                        .requestMatchers("/orders/confirm/**", "/clients").hasRole("EMPLOYEE")
 
                         .anyRequest().permitAll()
                 )

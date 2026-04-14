@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="'BookStore |' + #{management.customer_management}"></title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+
+<div class="main-wrapper">
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <main class="container my-5">
+        <div class="row">
+            <div th:replace="~{fragments/profile-side :: profile-side}"></div>
+
+            <div class="col-lg-8">
+                <div th:if="${errorMessage}" class="alert alert-danger rounded-3 shadow-sm border-0" role="alert">
+                    <i class="fas fa-exclamation-circle me-2"></i>
+                    <span th:text="${errorMessage}">Error message</span>
+                </div>
+
+                <div th:if="${successMessage}" class="alert alert-success rounded-3 shadow-sm border-0" role="alert">
+                    <i class="fas fa-check-circle me-2"></i>
+                    <span th:text="${successMessage}">Success message</span>
+                </div>
+                <div class="card p-5 shadow-sm border-0 rounded-4 custom-details-card">
+                    <div th:replace="~{fragments/sort-clients :: sort-clients(baseUrl='/clients')}"></div>
+                    <div class="d-flex align-items-center mb-4">
+                        <i class="fas fa-users-cog fa-2x text-orange me-3"></i>
+                        <h2 class="mb-0 text-dark fw-bold" th:text="#{management.customer_management}">Customer management</h2>
+                    </div>
+
+                    <div class="d-flex text-uppercase small fw-bold filter-label mb-3 px-4 text-dark">
+                        <div style="flex: 2;" th:text="#{order.client}"></div>
+                        <div style="flex: 1;" class="text-center" th:text="#{user.balance.label}"></div>
+                        <div style="flex: 1;" class="text-center" th:text="#{management.status}"></div>
+                        <div style="flex: 1;" class="text-end" th:text="#{management.action}"></div>
+                    </div>
+
+                    <div th:each="client : ${clientsPage.content}"
+                         class="d-flex align-items-center bg-white shadow-sm p-4 mb-3 rounded-3">
+
+                        <div style="flex: 2;" class="pe-3">
+                            <div class="fw-bold text-dark text-truncate" th:text="${client.name}"> </div>
+                            <div class="small text-muted text-truncate" th:text="${client.email}"></div>
+                        </div>
+
+                        <div style="flex: 1;" class="text-center fw-bold text-dark">
+                            <span th:text="${client.balance} + ' ₴'">0.00 ₴</span>
+                        </div>
+
+                        <div style="flex: 1;" class="text-center">
+                <span class="badge rounded-pill px-3 py-2 fw-normal text-white"
+                      th:classappend="${client.state.name() == 'ACTIVE'} ? 'bg-success' : 'bg-secondary'"
+                      th:text="${client.state}">
+                    ACTIVE
+                </span>
+                        </div>
+
+                        <div style="flex: 1;" class="text-end">
+                            <form th:action="@{/clients/toggle-status/{email}(email=${client.email})}"
+                                  method="post" class="m-0">
+                                <button type="submit"
+                                        th:class="${client.state.name() == 'ACTIVE'} ? 'btn btn-outline-danger btn-sm' : 'btn custom-orange-btn btn-sm'"
+                                        style="width: 100%; max-width: 120px; border-radius: 8px;">
+                                    <i class="fas" th:classappend="${client.state.name() == 'ACTIVE'} ? 'fa-user-slash' : 'fa-user-check'"></i>
+                                    <span th:text="${client.state.name() == 'ACTIVE'} ? #{management.block} : #{management.activate}"></span>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <nav class="mt-5" th:if="${clientsPage.totalPages > 1}">
+                        <ul class="pagination justify-content-center">
+
+                            <li class="page-item" th:classappend="${clientsPage.first} ? 'disabled'">
+                                <a class="page-link shadow-sm mx-1 rounded"
+                                   th:href="@{/clients(page=${clientsPage.number - 1}, sort=${param.sort}, state=${currentState})}">
+                                    <i class="fa fa-chevron-left small"></i>
+                                </a>
+                            </li>
+
+                            <li class="page-item" th:each="i : ${#numbers.sequence(0, clientsPage.totalPages - 1)}"
+                                th:classappend="${clientsPage.number == i} ? 'active'">
+                                <a class="page-link shadow-sm mx-1 rounded"
+                                   th:href="@{/clients(page=${i}, sort=${param.sort}, state=${currentState})}"
+                                   th:text="${i + 1}">
+                                    1
+                                </a>
+                            </li>
+
+                            <li class="page-item" th:classappend="${clientsPage.last} ? 'disabled'">
+                                <a class="page-link shadow-sm mx-1 rounded"
+                                   th:href="@{/clients(page=${clientsPage.number + 1}, sort=${param.sort}, state=${currentState})}">
+                                    <i class="fa fa-chevron-right small"></i>
+                                </a>
+                            </li>
+                        </ul>
+                    </nav>
+
+                    <div th:if="${clientsPage.totalElements == 0}" class="text-center py-5">
+                        <i class="fas fa-user-friends fa-3x text-muted mb-3"></i>
+                        <p class="text-muted" th:text="#{management.customers_no_found}">No customers found</p>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

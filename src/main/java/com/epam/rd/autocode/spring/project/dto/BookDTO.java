@@ -47,19 +47,5 @@ public class BookDTO{
     @NotNull(message = "{validation.book.language}")
     private Language language;
 
-    @Override
-    public String toString() {
-        return "BookDTO{" +
-                "name='" + name + '\'' +
-                ", genre='" + genre + '\'' +
-                ", ageGroup=" + ageGroup +
-                ", price=" + price +
-                ", publicationDate=" + publicationDate +
-                ", author='" + author + '\'' +
-                ", pages=" + pages +
-                ", characteristics='" + characteristics + '\'' +
-                ", description='" + description + '\'' +
-                ", language=" + language +
-                '}';
-    }
+    private String imageUrl;
 }

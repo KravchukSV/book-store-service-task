@@ -41,6 +41,9 @@
                 <a href="/orders" class="btn btn-sm btn-outline-custom text-start" th:text="#{profile.all_orders}">
                     <i class="fas fa-clipboard-list me-2"></i>All orders
                 </a>
+                <a href="/clients" class="btn btn-sm btn-outline-custom text-start" th:text="#{profile.clients}">
+                    <i class="fas fa-clipboard-list me-2"></i>Clients
+                </a>
             </div>
         </div>
 
@@ -49,9 +52,12 @@
                 class="btn custom-orange-btn" th:text="#{profile.edit}">
                 <i class="fas fa-edit me-2"></i>Edit profile
             </a>
-            <form th:action="@{/profile/delete-account}" method="post">
+            <form sec:authorize="hasRole('CLIENT')" th:action="@{/clients/delete}" method="post"
+                  th:onsubmit="|return confirm('#{profile.delete_sure}');|">
                 <button class="btn btn-outline-custom btn-sm w-100 mt-2" th:text="#{profile.delete}">Delete account</button>
             </form>
+
+
         </div>
     </div>
 </div>

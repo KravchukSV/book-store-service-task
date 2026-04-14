@@ -14,6 +14,7 @@ import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -94,22 +95,42 @@ class BookControllerTest extends AbstractControllerTest{
     }
 
     @Test
-    @WithMockUser(roles = "EMPLOYEE")
+    @WithMockUser(username = "employee@test.com", roles = "EMPLOYEE")
     void addBook_WithValidationErrors_ShouldReturnForm() throws Exception {
-        when(employeeService.getEmployeeByEmail(any())).thenReturn(new EmployeeDTO());
+        when(employeeService.getEmployeeByEmail("employee@test.com")).thenReturn(new EmployeeDTO());
 
-        mockMvc.perform(post("/books/add")
-                        .flashAttr("book", new BookDTO())
+        MockMultipartFile mockFile = new MockMultipartFile(
+                "imageFile",
+                "",
+                "application/octet-stream",
+                new byte[0]
+        );
+
+        mockMvc.perform(multipart("/books/add")
+                        .file(mockFile) // Обов'язково додаємо файл
+                        .param("name", "Clean Code")
+                        .param("author", "")
                         .with(csrf()))
                 .andExpect(status().isOk())
                 .andExpect(view().name("book-form"))
+                .andExpect(model().hasErrors())
                 .andExpect(model().attributeExists("user"));
+
+        verify(bookService, times(0)).addBook(any(BookDTO.class), any());
     }
 
     @Test
     @WithMockUser(roles = "EMPLOYEE")
     void addBook_Success_ShouldRedirect() throws Exception {
-        mockMvc.perform(post("/books/add")
+        MockMultipartFile mockFile = new MockMultipartFile(
+                "imageFile",
+                "",
+                "application/octet-stream",
+                new byte[0]
+        );
+
+        mockMvc.perform(multipart("/books/add")
+                        .file(mockFile) // додаємо файл
                         .param("name", "Clean Code")
                         .param("author", "Robert Martin")
                         .param("genre", "Programming")
@@ -121,7 +142,7 @@ class BookControllerTest extends AbstractControllerTest{
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/books"));
 
-        verify(bookService).addBook(any(BookDTO.class));
+        verify(bookService).addBook(any(BookDTO.class), any());
     }
 
     @Test
@@ -157,7 +178,15 @@ class BookControllerTest extends AbstractControllerTest{
     void updateBook_Success_ShouldRedirectToDetails() throws Exception {
         String name = "Clean Code";
 
-        mockMvc.perform(post("/books/edit/{name}", name)
+        MockMultipartFile mockFile = new MockMultipartFile(
+                "imageFile",
+                "",
+                "application/octet-stream",
+                new byte[0]
+        );
+
+        mockMvc.perform(multipart("/books/edit/{name}", name)
+                        .file(mockFile) // Додаємо файл
                         .param("name", name)
                         .param("author", "Robert Martin")
                         .param("genre", "Programming")
@@ -170,7 +199,7 @@ class BookControllerTest extends AbstractControllerTest{
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/books/details/" + name));
 
-        verify(bookService).updateBookByName(eq(name), any(BookDTO.class));
+        verify(bookService).updateBookByName(eq(name), any(BookDTO.class), any());
     }
 
     @Test
@@ -179,7 +208,15 @@ class BookControllerTest extends AbstractControllerTest{
         String name = "Clean Code";
         when(employeeService.getEmployeeByEmail("employee@test.com")).thenReturn(new EmployeeDTO());
 
-        mockMvc.perform(post("/books/edit/{name}", name)
+        MockMultipartFile mockFile = new MockMultipartFile(
+                "imageFile",
+                "",
+                "application/octet-stream",
+                new byte[0]
+        );
+
+        mockMvc.perform(multipart("/books/edit/{name}", name)
+                        .file(mockFile)
                         .param("name", name)
                         .param("author", "")
                         .with(csrf()))
@@ -188,7 +225,7 @@ class BookControllerTest extends AbstractControllerTest{
                 .andExpect(model().hasErrors())
                 .andExpect(model().attributeExists("user"));
 
-        verify(bookService, times(0)).updateBookByName(any(), any());
+        verify(bookService, times(0)).updateBookByName(any(), any(), any());
     }
 
     @Test

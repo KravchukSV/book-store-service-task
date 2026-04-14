@@ -2,6 +2,7 @@ package com.epam.rd.autocode.spring.project.service.impl;
 
 import com.epam.rd.autocode.spring.project.model.Client;
 import com.epam.rd.autocode.spring.project.model.Employee;
+import com.epam.rd.autocode.spring.project.model.enums.State;
 import com.epam.rd.autocode.spring.project.repo.ClientRepository;
 import com.epam.rd.autocode.spring.project.repo.EmployeeRepository;
 import org.junit.jupiter.api.Test;
@@ -57,6 +58,22 @@ class UserDetailsServiceImplTest {
 
         assertThat(result.getUsername()).isEqualTo(email);
         assertThat(result.getAuthorities().toString()).contains("ROLE_CLIENT");
+    }
+
+    @Test
+    void loadUserByUsername_ShouldSetDisabledTrue_WhenClientIsBlocked() {
+        String email = "blocked@test.com";
+        Client blockedClient = new Client();
+        blockedClient.setPassword("pass");
+        blockedClient.setEmail(email);
+        blockedClient.setState(State.BLOCKED);
+
+        when(employeeRepository.findByEmail(email)).thenReturn(Optional.empty());
+        when(clientRepository.findByEmail(email)).thenReturn(Optional.of(blockedClient));
+
+        UserDetails userDetails = userDetailsService.loadUserByUsername(email);
+
+        assertThat(userDetails.isEnabled()).isFalse();
     }
 
     @Test

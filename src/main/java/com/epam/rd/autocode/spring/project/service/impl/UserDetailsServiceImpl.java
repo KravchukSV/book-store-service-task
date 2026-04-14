@@ -1,5 +1,6 @@
 package com.epam.rd.autocode.spring.project.service.impl;
 
+import com.epam.rd.autocode.spring.project.model.enums.State;
 import com.epam.rd.autocode.spring.project.repo.ClientRepository;
 import com.epam.rd.autocode.spring.project.repo.EmployeeRepository;
 import lombok.RequiredArgsConstructor;
@@ -31,10 +32,12 @@ public class UserDetailsServiceImpl implements UserDetailsService {
 
         var client = clientRepository.findByEmail(email);
         if (client.isPresent()) {
+            var cl = client.get();
             return User.builder()
                     .username(client.get().getEmail())
                     .password(client.get().getPassword())
                     .roles("CLIENT")
+                    .disabled(cl.getState() == State.BLOCKED)
                     .build();
         }
 
